@@ -1,19 +1,19 @@
-local player = {
+local player = { --initialize player variables, used for the size, speed, and posiiton of the player
     x = 100,
     y = 100,
     speed = 150,
     width = 48,
     height = 48
 }
-local GoalPoint = {
+local GoalPoint = { --keep track of our goal tile size
     width = 50,
     height = 50
 }
-local tileSize = 50
+local tileSize = 50 --tile size for obstacle walls
 
-local levelMap = {
+local levelMap = { -- where we store all of our levels
 
-    { "################",
+    {   "################",
         "#..............#",
         "#..............#",
         "#..............#",
@@ -26,7 +26,7 @@ local levelMap = {
         "#..............#",
         "################" },
 
-    { "################",
+    {   "################",
         "#..............#",
         "#......=.......#",
         "#..............#",
