@@ -13,7 +13,7 @@ local tileSize = 50 --tile size for obstacle walls
 
 local levelMap = {  -- where we store all of our levels
 
-    {   "################",
+    { "################",
         "#..............#",
         "#....A.........#",
         "#..............#",
@@ -170,8 +170,8 @@ function checkGoal(a, b)
 end
 
 function nextLevel()
-CurrentLevel = CurrentLevel + 1
-startlevel(CurrentLevel)
+    CurrentLevel = CurrentLevel + 1
+    startlevel(CurrentLevel)
 end
 
 function startlevel(level)
@@ -202,13 +202,13 @@ function love.draw()
     love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Walls
     if playerDrawn then
         for _, obstacle in ipairs(Walls) do
-        love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
-    end
+            love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
+        end
         if DrawText then
             love.graphics.setColor(.5, .5, .5)
             love.graphics.print(levelText[CurrentLevel], TextPoint.x, TextPoint.y, 0, 1.1, 1.1)
         end
-end
+    end
 end
 
 function love.update(dt)
@@ -220,7 +220,7 @@ function love.update(dt)
         if love.keyboard.isDown("down") then dy = dy + player.speed * dt end
         if love.keyboard.isDown("up") then dy = dy - player.speed * dt end
     end
-    
+
     local testX = { x = player.x + dx, y = player.y, width = player.width, height = player.height }
     local blockedX = false
     for _, obstacle in ipairs(Walls) do
@@ -278,17 +278,17 @@ function love.update(dt)
             player.width = player.width + 50 * dt
             player.height = player.height + 50 * dt
             DrawText = false
-    end
+        end
         if player.width > 48 and player.height > 48 then
-      player.width = 48
+            player.width = 48
             player.height = 48
             playerDrawn = true
             print("Player Ready")
             FreezePlayer = false
             BeginDrawingLevel = false
             DrawText = true
+        end
     end
-end
 end
 
 FreezePlayer = false
