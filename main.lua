@@ -198,7 +198,7 @@ function love.draw()
     love.graphics.rectangle("fill", player.x, player.y, player.width, player.height)
     love.graphics.setColor(.1, .3, .1)
     love.graphics.rectangle("fill", GoalPoint.x, GoalPoint.y, GoalPoint.width, GoalPoint.height)
-    love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Obstacles
+    love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Walls
     if playerDrawn then
         for _, obstacle in ipairs(Walls) do
         love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
