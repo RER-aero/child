@@ -6,32 +6,30 @@ local CurrentStory
 local player = { --initialize player variables, used for the size, speed, and posiiton of the player
     x = 100,
     y = 100,
-    speed = 150,
+    speed = 160,
     width = 48,
-    height = 48
+    height = 48,
+    fill = "fill"
 }
 local GoalPoint = { --keep track of our goal tile size
     width = 50,
     height = 50
 }
-local tileSize = 50       --tile size for obstacle walls
+local tileSize = 50 --tile size for obstacle walls
 
 
 local playerDrawn = false
 function love.load()
     IsInMenu = true
-
-    
 end
 
-
-
-function newObstacle(x, y, width, height)
+function newObstacle(x, y, width, height, type)
     return {
         x = x,
         y = y,
         width = width,
-        height = height
+        height = height,
+        type = type
     }
 end
 
@@ -46,7 +44,7 @@ function loadLevel(map)
             local x = (col - 1) * tileSize
             local y = (row - 1) * tileSize
             if tile == "#" then
-                table.insert(list, newObstacle(x, y, tileSize, tileSize))
+                table.insert(list, newObstacle(x, y, tileSize, tileSize, "fill"))
             elseif tile == "+" then
                 spawnPoint = {
                     x = x,
@@ -69,7 +67,15 @@ function loadLevel(map)
                     x = x,
                     y = y
                 }
-                table.insert(list, newObstacle(x, y, tileSize, tileSize))
+                table.insert(list, newObstacle(x, y, tileSize, tileSize, "fill"))
+            elseif tile == "|" then
+                table.insert(list, newObstacle(x, y, tileSize, tileSize, "line"))
+            elseif tile == "&" then
+                table.insert(list, newObstacle(x, y, tileSize, tileSize, "line"))
+                textPoint = {
+                    x = x,
+                    y = y
+                }
             end
         end
     end
@@ -95,7 +101,8 @@ function nextLevel()
     CurrentLevel = CurrentLevel + 1
     startLevel()
 end
-    local chunk 
+
+local chunk
 
 function startStory(story)
     local loaded, err = love.filesystem.load("stories/" .. story .. ".lua")
@@ -106,23 +113,30 @@ function startStory(story)
     end
     chunk = loaded
     CurrentLevel = 1
+    if CurrentStory == "Emptiness" then
+        player.fill = "line"
+    end
     startLevel()
 end
-
 
 function startLevel()
     local w = chunk()
     local map = loadLevel(w.levelMap[CurrentLevel])
+    if map then
     Walls = map[1]
     GoalPoint = map[3]
     StartPoint = map[2]
     TextPoint = map[4]
-    levelText = w.levelText   
+    levelText = w.levelText
     player.width = 0
     player.height = 0
     FreezePlayer = true
     BeginDrawingLevel = true
     IsInMenu = false
+    else
+        IsInStorySelect = true
+        FreezePlayer = true
+    end
 end
 
 DrawText = true
@@ -137,19 +151,19 @@ end
 function drawGame()
     love.graphics.setColor(1, 1, 1) -- white for the player
     if not playerDrawn then
-        love.graphics.rectangle("fill", StartPoint.x, StartPoint.y, player.width, player.height)
+        love.graphics.rectangle(player.fill, StartPoint.x, StartPoint.y, player.width, player.height)
         player.x = StartPoint.x
         player.y = StartPoint.y
         playerDrawn = true
     end
 
-    love.graphics.rectangle("fill", player.x, player.y, player.width, player.height)
+    love.graphics.rectangle(player.fill, player.x, player.y, player.width, player.height)
     love.graphics.setColor(.1, .3, .1)
     love.graphics.rectangle("fill", GoalPoint.x, GoalPoint.y, GoalPoint.width, GoalPoint.height)
     love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Walls
     if playerDrawn then
         for _, obstacle in ipairs(Walls) do
-            love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
+            love.graphics.rectangle(obstacle.type, obstacle.x, obstacle.y, obstacle.width, obstacle.height)
         end
         if DrawText then
             love.graphics.setColor(.5, .5, .5)
@@ -211,6 +225,7 @@ function storyBuilder(text, x, y)
         y = y,
     }
 end
+
 local stories = {}
 local names = {}
 local storyLayoutBuilt = false
@@ -252,16 +267,19 @@ function drawStorySelect()
     end
 end
 
-
 function HoveringOverStory(mx, my)
     for _, name in ipairs(names) do
         if mx > name.x and mx < name.x + 150 and my > name.y and my < name.y + 150 then
-            return { bool = true,
-                     name = tostring(name.text) }
+            return {
+                bool = true,
+                name = tostring(name.text)
+            }
         end
     end
-    return { bool = false,
-             name = nil }
+    return {
+        bool = false,
+        name = nil
+    }
 end
 
 function love.update(dt)
@@ -279,15 +297,14 @@ function love.update(dt)
         if IsInStorySelect and not IsInLevelSelect then
             local hovStory = HoveringOverStory(mouseX, mouseY)
 
-           if hovStory.bool and love.mouse.isDown(1) then
-    if hovStory.name ~= "coming soon" then
-        IsInLevelSelect = true
-        CurrentStory = hovStory.name
-        startStory(CurrentStory)
-    end
-end
+            if hovStory.bool and love.mouse.isDown(1) then
+                if hovStory.name ~= "coming soon" then
+                    IsInLevelSelect = true
+                    CurrentStory = hovStory.name
+                    startStory(CurrentStory)
+                end
+            end
         end
-        
     end
 
 
