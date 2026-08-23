@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Map Forge — ASCII Level Editor</title>
+<style>
+  :root{
+    --bg: #0c0f0a;
+    --panel: #12160f;
+    --panel-2: #171c13;
+    --line: #263021;
+    --text: #d7e6c9;
+    --text-dim: #7c9268;
+    --amber: #ffb84d;
+    --green: #7ee787;
+    --red: #ff6b6b;
+    --blue: #6fb8ff;
+    --cell: 26px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, #16200f 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family: "JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  header{
+    padding:18px 24px 14px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  header .title{
+    font-size:18px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    font-weight:700;
+  }
+  header .title span{ color: var(--text-dim); font-weight:400; letter-spacing:0.05em;}
+  header .sub{ color:var(--text-dim); font-size:12px; letter-spacing:0.04em;}
+
+  main{
+    flex:1;
+    display:grid;
+    grid-template-columns: 240px 1fr 300px;
+    gap:1px;
+    background:var(--line);
+  }
+  @media (max-width: 900px){
+    main{ grid-template-columns: 1fr; }
+  }
+
+  .panel{ background:var(--panel); padding:16px; overflow:auto; }
+  .panel h2{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--text-dim);
+    margin:0 0 12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+
+  /* --- tool palette --- */
+  .tool{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:10px 10px;
+    margin-bottom:8px;
+    border-radius:4px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:13px;
+    text-align:left;
+    transition:border-color .12s, background .12s;
+  }
+  .tool:hover{ border-color:#3a4a2f; }
+  .tool.active{
+    border-color:var(--amber);
+    background:#1c1e12;
+    box-shadow: inset 0 0 0 1px rgba(255,184,77,0.25);
+  }
+  .tool .glyph{
+    width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    border-radius:3px;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .tool .label small{ display:block; color:var(--text-dim); font-size:10px; font-weight:400; }
+  .tool kbd{
+    margin-left:auto;
+    font-size:10px;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:1px 5px;
+  }
+
+  .glyph.wall{ color:var(--text-dim); }
+  .glyph.floor{ color:#3c4a30; }
+  .glyph.spawn{ color:var(--green); }
+  .glyph.end{ color:var(--red); }
+  .glyph.text{ color:var(--blue); }
+
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em;}
+  .field input[type=number]{
+    width:100%;
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:7px 8px;
+    border-radius:4px;
+    font-family:inherit;
+    font-size:13px;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+  button.action{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:9px 10px;
+    margin-bottom:8px;
+    border-radius:4px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:12.5px;
+    letter-spacing:.02em;
+    transition:border-color .12s, color .12s;
+  }
+  button.action:hover{ border-color:var(--amber); color:var(--amber); }
+  button.action.primary{ border-color:var(--amber); color:var(--amber); }
+  button.action.primary:hover{ background:#1c1e12; }
+  button.action.danger:hover{ border-color:var(--red); color:var(--red); }
+
+  /* --- canvas area --- */
+  .canvas-wrap{
+    background:var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow:auto;
+  }
+  #grid{
+    display:grid;
+    border:1px solid var(--line);
+    box-shadow: 0 0 0 6px #0a0c08, 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .cell{
+    width:var(--cell); height:var(--cell);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+    border-right:1px solid #181d13;
+    border-bottom:1px solid #181d13;
+  }
+  .cell.wall{ background:#20261a; color:#4a5a3c; }
+  .cell.floor{ background:#0e120b; color:#232b1c; }
+  .cell.spawn{ background:#0e120b; color:var(--green); }
+  .cell.end{ background:#0e120b; color:var(--red); }
+  .cell.text{ background:#0e120b; color:var(--blue); }
+  .cell:hover{ outline:1px solid var(--amber); outline-offset:-1px; }
+
+  /* --- right panel: export --- */
+  textarea#exportOut{
+    width:100%;
+    height:260px;
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    color:var(--green);
+    font-family:inherit;
+    font-size:11.5px;
+    line-height:1.5;
+    padding:10px;
+    border-radius:4px;
+    resize:vertical;
+    white-space:pre;
+  }
+  textarea#importIn{
+    width:100%;
+    height:110px;
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:inherit;
+    font-size:11.5px;
+    line-height:1.4;
+    padding:8px;
+    border-radius:4px;
+    resize:vertical;
+    margin-bottom:8px;
+  }
+  .status{
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:6px;
+    min-height:14px;
+  }
+  .status.ok{ color:var(--green); }
+  .status.err{ color:var(--red); }
+
+  .legend{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:10px;
+  }
+  .legend span b{ color:var(--text); }
+
+  footer{
+    padding:8px 24px;
+    border-top:1px solid var(--line);
+    color:var(--text-dim);
+    font-size:11px;
+    display:flex;
+    justify-content:space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="title">MAP FORGE <span>/ ascii level editor</span></div>
+  </div>
+  <div class="sub" id="dims">16 × 12</div>
+</header>
+
+<main>
+  <!-- LEFT: tools -->
+  <div class="panel">
+    <h2>Tiles</h2>
+    <button class="tool active" data-tile="#">
+      <div class="glyph wall">#</div>
+      <div class="label">Wall<small>solid, blocks movement</small></div>
+      <kbd>1</kbd>
+    </button>
+    <button class="tool" data-tile=".">
+      <div class="glyph floor">·</div>
+      <div class="label">Floor<small>empty, walkable</small></div>
+      <kbd>2</kbd>
+    </button>
+    <button class="tool" data-tile="+">
+      <div class="glyph spawn">+</div>
+      <div class="label">Spawn<small>player start (single)</small></div>
+      <kbd>3</kbd>
+    </button>
+    <button class="tool" data-tile="=">
+      <div class="glyph end">=</div>
+      <div class="label">End<small>level goal (single)</small></div>
+      <kbd>4</kbd>
+    </button>
+    <button class="tool" data-tile="A">
+      <div class="glyph text">A</div>
+      <div class="label">Text<small>sign / message marker</small></div>
+      <kbd>5</kbd>
+    </button>
+
+    <h2 style="margin-top:20px;">Grid size</h2>
+    <div class="row2">
+      <div class="field">
+        <label>Width</label>
+        <input type="number" id="widthInput" min="3" max="80" value="16">
+      </div>
+      <div class="field">
+        <label>Height</label>
+        <input type="number" id="heightInput" min="3" max="60" value="12">
+      </div>
+    </div>
+    <button class="action primary" id="resizeBtn">Resize grid</button>
+    <button class="action" id="borderBtn">Wall the border</button>
+    <button class="action danger" id="clearBtn">Clear all</button>
+
+    <div class="legend">
+      <span>Drag = paint continuously. Right-click = erase to floor.</span>
+    </div>
+  </div>
+
+  <!-- CENTER: canvas -->
+  <div class="canvas-wrap">
+    <div id="grid"></div>
+  </div>
+
+  <!-- RIGHT: export/import -->
+  <div class="panel">
+    <h2>Import map</h2>
+    <textarea id="importIn" placeholder='Paste rows here, one per line, e.g.
+################
+#..............#
+#...+..=..A....#
+################'></textarea>
+    <button class="action" id="importBtn">Load into grid</button>
+    <div class="status" id="importStatus"></div>
+
+    <h2 style="margin-top:20px;">Export</h2>
+    <textarea id="exportOut" readonly></textarea>
+    <button class="action primary" id="copyBtn">Copy to clipboard</button>
+    <button class="action" id="downloadBtn">Download .json</button>
+    <div class="status" id="exportStatus"></div>
+  </div>
+</main>
+
+<footer>
+  <span>Map Forge</span>
+  <span id="validStatus">no spawn · no end</span>
+</footer>
+
+<script>
+(function(){
+  const state = {
+    w: 16,
+    h: 12,
+    tiles: [],
+    tool: '#',
+    painting: false,
+  };
+
+  const gridEl = document.getElementById('grid');
+  const dimsEl = document.getElementById('dims');
+  const validEl = document.getElementById('validStatus');
+
+  function blankMap(w, h){
+    const rows = [];
+    for(let y=0;y<h;y++){
+      const row = [];
+      for(let x=0;x<w;x++){
+        if(y===0 || y===h-1 || x===0 || x===w-1) row.push('#');
+        else row.push('.');
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  state.tiles = blankMap(state.w, state.h);
+
+  function classFor(ch){
+    if(ch === '#') return 'wall';
+    if(ch === '+') return 'spawn';
+    if(ch === '=') return 'end';
+    if(ch === 'A') return 'text';
+    return 'floor';
+  }
+  function glyphFor(ch){
+    if(ch === '.') return '·';
+    return ch;
+  }
+
+  function render(){
+    gridEl.style.gridTemplateColumns = `repeat(${state.w}, var(--cell))`;
+    gridEl.style.gridTemplateRows = `repeat(${state.h}, var(--cell))`;
+    gridEl.innerHTML = '';
+    for(let y=0;y<state.h;y++){
+      for(let x=0;x<state.w;x++){
+        const ch = state.tiles[y][x];
+        const cell = document.createElement('div');
+        cell.className = 'cell ' + classFor(ch);
+        cell.textContent = glyphFor(ch);
+        cell.dataset.x = x;
+        cell.dataset.y = y;
+        gridEl.appendChild(cell);
+      }
+    }
+    dimsEl.textContent = `${state.w} × ${state.h}`;
+    updateExport();
+    updateValidity();
+  }
+
+  function setTile(x, y, ch){
+    if(x<0||y<0||x>=state.w||y>=state.h) return;
+    if(ch === '+' || ch === '='){
+      // enforce single spawn / single end
+      for(let yy=0; yy<state.h; yy++){
+        for(let xx=0; xx<state.w; xx++){
+          if(state.tiles[yy][xx] === ch) state.tiles[yy][xx] = '.';
+        }
+      }
+    }
+    state.tiles[y][x] = ch;
+    const idx = y*state.w + x;
+    const cellEl = gridEl.children[idx];
+    if(cellEl){
+      cellEl.className = 'cell ' + classFor(ch);
+      cellEl.textContent = glyphFor(ch);
+    }
+    updateExport();
+    updateValidity();
+  }
+
+  // tool selection
+  document.querySelectorAll('.tool').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tool = btn.dataset.tile;
+    });
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    const map = {'1':'#','2':'.','3':'+','4':'=','5':'A'};
+    if(map[e.key]){
+      const tile = map[e.key];
+      document.querySelectorAll('.tool').forEach(b=>{
+        b.classList.toggle('active', b.dataset.tile === tile);
+      });
+      state.tool = tile;
+    }
+  });
+
+  // painting on grid
+  gridEl.addEventListener('mousedown', (e)=>{
+    const cell = e.target.closest('.cell');
+    if(!cell) return;
+    e.preventDefault();
+    state.painting = true;
+    const ch = e.button === 2 ? '.' : state.tool;
+    setTile(+cell.dataset.x, +cell.dataset.y, ch);
+  });
+  gridEl.addEventListener('mouseover', (e)=>{
+    if(!state.painting) return;
+    const cell = e.target.closest('.cell');
+    if(!cell) return;
+    setTile(+cell.dataset.x, +cell.dataset.y, state.tool);
+  });
+  gridEl.addEventListener('contextmenu', (e)=> e.preventDefault());
+  document.addEventListener('mouseup', ()=> state.painting = false);
+
+  // resize
+  document.getElementById('resizeBtn').addEventListener('click', ()=>{
+    let w = parseInt(document.getElementById('widthInput').value, 10);
+    let h = parseInt(document.getElementById('heightInput').value, 10);
+    w = Math.max(3, Math.min(80, w||16));
+    h = Math.max(3, Math.min(60, h||12));
+    const old = state.tiles;
+    const oldW = state.w, oldH = state.h;
+    const fresh = blankMap(w, h);
+    for(let y=0;y<Math.min(h, oldH);y++){
+      for(let x=0;x<Math.min(w, oldW);x++){
+        fresh[y][x] = old[y][x];
+      }
+    }
+    state.w = w; state.h = h; state.tiles = fresh;
+    render();
+  });
+
+  document.getElementById('borderBtn').addEventListener('click', ()=>{
+    for(let x=0;x<state.w;x++){ state.tiles[0][x]='#'; state.tiles[state.h-1][x]='#'; }
+    for(let y=0;y<state.h;y++){ state.tiles[y][0]='#'; state.tiles[y][state.w-1]='#'; }
+    render();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    state.tiles = blankMap(state.w, state.h);
+    for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) if(!(y===0||y===state.h-1||x===0||x===state.w-1)) state.tiles[y][x]='.';
+    render();
+  });
+
+  function currentRows(){
+    return state.tiles.map(r => r.join(''));
+  }
+
+  function updateExport(){
+    const rows = currentRows();
+    const lines = rows.map((r,i)=> ' "' + r + '"' + (i < rows.length-1 ? ',' : ''));
+    document.getElementById('exportOut').value = '{\n' + lines.join('\n') + '\n}';
+  }
+
+  function updateValidity(){
+    const rows = currentRows().join('');
+    const hasSpawn = rows.includes('+');
+    const hasEnd = rows.includes('=');
+    let msg = [];
+    msg.push(hasSpawn ? 'spawn set' : 'no spawn');
+    msg.push(hasEnd ? 'end set' : 'no end');
+    validEl.textContent = msg.join(' · ');
+    validEl.style.color = (hasSpawn && hasEnd) ? 'var(--green)' : 'var(--text-dim)';
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    const out = document.getElementById('exportOut');
+    const statusEl = document.getElementById('exportStatus');
+    try{
+      await navigator.clipboard.writeText(out.value);
+      statusEl.textContent = 'Copied to clipboard.';
+      statusEl.className = 'status ok';
+    }catch(err){
+      out.select();
+      document.execCommand('copy');
+      statusEl.textContent = 'Copied (fallback method).';
+      statusEl.className = 'status ok';
+    }
+    setTimeout(()=>{ statusEl.textContent=''; }, 2500);
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const rows = currentRows();
+    const blob = new Blob([JSON.stringify({map: rows}, null, 1)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'map.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importBtn').addEventListener('click', ()=>{
+    const statusEl = document.getElementById('importStatus');
+    const raw = document.getElementById('importIn').value;
+    if(!raw.trim()){
+      statusEl.textContent = 'Paste a map first.';
+      statusEl.className = 'status err';
+      return;
+    }
+    // accept either raw lines, or a JS/JSON array of quoted strings
+    let lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
+    lines = lines.map(l=>{
+      const m = l.match(/^["'](.*)["'],?$/);
+      return m ? m[1] : l;
+    }).filter(l=> !['[',']','{','}','"map":','"map": [','"map": {'].includes(l.trim()));
+
+    if(lines.length === 0){
+      statusEl.textContent = 'Could not parse any rows.';
+      statusEl.className = 'status err';
+      return;
+    }
+    const w = Math.max(...lines.map(l=>l.length));
+    const h = lines.length;
+    const allowed = new Set(['#','.','+','=','A']);
+    const rows = lines.map(l=>{
+      const arr = [];
+      for(let i=0;i<w;i++){
+        const ch = l[i] || '.';
+        arr.push(allowed.has(ch) ? ch : '.');
+      }
+      return arr;
+    });
+    state.w = w; state.h = h; state.tiles = rows;
+    document.getElementById('widthInput').value = w;
+    document.getElementById('heightInput').value = h;
+    render();
+    statusEl.textContent = `Loaded ${w} × ${h} map.`;
+    statusEl.className = 'status ok';
+    setTimeout(()=>{ statusEl.textContent=''; }, 3000);
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
