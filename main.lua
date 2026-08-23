@@ -1,6 +1,5 @@
 local IsInMenu
 local IsInStorySelect
-local IsInLevelSelect
 local CurrentStory
 
 local player = { --initialize player variables, used for the size, speed, and posiiton of the player
