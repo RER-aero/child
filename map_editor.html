@@ -116,11 +116,13 @@
   }
 
   .glyph.wall{ color:var(--text-dim); }
+  .glyph.wall2{ color:#8a7a5a; }
   .glyph.floor{ color:#3c4a30; }
   .glyph.spawn{ color:var(--green); }
   .glyph.end{ color:var(--red); }
   .glyph.text{ color:var(--blue); }
   .glyph.walltext{ color:var(--blue); background:#20261a; }
+  .glyph.walltext2{ color:var(--blue); background:#26221a; }
 
   .field{ margin-bottom:12px; }
   .field label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em;}
@@ -187,11 +189,13 @@
     border-bottom:1px solid #181d13;
   }
   .cell.wall{ background:#20261a; color:#4a5a3c; }
+  .cell.wall2{ background:#26221a; color:#c2a874; }
   .cell.floor{ background:#0e120b; color:#232b1c; }
   .cell.spawn{ background:#0e120b; color:var(--green); }
   .cell.end{ background:#0e120b; color:var(--red); }
   .cell.text{ background:#0e120b; color:var(--blue); }
   .cell.walltext{ background:#20261a; color:var(--blue); }
+  .cell.walltext2{ background:#26221a; color:var(--blue); }
   .cell:hover{ outline:1px solid var(--amber); outline-offset:-1px; }
 
   /* --- right panel: export --- */
@@ -287,8 +291,13 @@
     </button>
     <button class="tool" data-tile="A">
       <div class="glyph text">A</div>
-      <div class="label">Text<small>sign; becomes $ on a wall</small></div>
+      <div class="label">Text<small>sign; # → $, | → &amp;</small></div>
       <kbd>5</kbd>
+    </button>
+    <button class="tool" data-tile="|">
+      <div class="glyph wall2">|</div>
+      <div class="label">Wall (alt)<small>solid; A on it makes &amp;</small></div>
+      <kbd>6</kbd>
     </button>
 
     <h2 style="margin-top:20px;">Grid size</h2>
@@ -375,6 +384,8 @@
     if(ch === '=') return 'end';
     if(ch === 'A') return 'text';
     if(ch === '$') return 'walltext';
+    if(ch === '&') return 'walltext2';
+    if(ch === '|') return 'wall2';
     return 'floor';
   }
   function glyphFor(ch){
@@ -413,9 +424,11 @@
       }
     }
     const current = state.tiles[y][x];
-    // placing text on a wall (or a wall on existing text) merges into $
+    // placing text on a wall merges it: # -> $, | -> &  (and vice versa)
     if(ch === 'A' && current === '#') ch = '$';
+    else if(ch === 'A' && current === '|') ch = '&';
     else if(ch === '#' && current === 'A') ch = '$';
+    else if(ch === '|' && current === 'A') ch = '&';
     state.tiles[y][x] = ch;
     const idx = y*state.w + x;
     const cellEl = gridEl.children[idx];
@@ -437,7 +450,7 @@
   });
 
   document.addEventListener('keydown', (e)=>{
-    const map = {'1':'#','2':'.','3':'+','4':'=','5':'A'};
+    const map = {'1':'#','2':'.','3':'+','4':'=','5':'A','6':'|'};
     if(map[e.key]){
       const tile = map[e.key];
       document.querySelectorAll('.tool').forEach(b=>{
@@ -507,14 +520,14 @@
 
   function mapIsValid(){
     const rows = currentRows().join('');
-    return rows.includes('+') && rows.includes('=') && (rows.includes('A') || rows.includes('$'));
+    return rows.includes('+') && rows.includes('=') && (rows.includes('A') || rows.includes('$') || rows.includes('&'));
   }
 
   function updateValidity(){
     const rows = currentRows().join('');
     const hasSpawn = rows.includes('+');
     const hasEnd = rows.includes('=');
-    const hasText = rows.includes('A') || rows.includes('$');
+    const hasText = rows.includes('A') || rows.includes('$') || rows.includes('&');
     let msg = [];
     msg.push(hasSpawn ? 'spawn set' : 'no spawn');
     msg.push(hasEnd ? 'end set' : 'no end');
@@ -590,7 +603,7 @@
     }
     const w = Math.max(...lines.map(l=>l.length));
     const h = lines.length;
-    const allowed = new Set(['#','.','+','=','A','$']);
+    const allowed = new Set(['#','.','+','=','A','$','|','&']);
     const rows = lines.map(l=>{
       const arr = [];
       for(let i=0;i<w;i++){
