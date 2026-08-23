@@ -175,7 +175,7 @@ end
 
 function startlevel(level)
     local map = loadLevel(levelMap[level])
-    Obstacles = map[1]
+    Walls = map[1]
     GoalPoint = map[3]
     StartPoint = map[2]
     TextPoint = map[4]
@@ -199,7 +199,7 @@ function love.draw()
     love.graphics.rectangle("fill", GoalPoint.x, GoalPoint.y, GoalPoint.width, GoalPoint.height)
     love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Obstacles
     if playerDrawn then
-    for _, obstacle in ipairs(Obstacles) do
+        for _, obstacle in ipairs(Walls) do
         love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
     end
         if DrawText then
@@ -221,7 +221,7 @@ function love.update(dt)
     
     local testX = { x = player.x + dx, y = player.y, width = player.width, height = player.height }
     local blockedX = false
-    for _, obstacle in ipairs(Obstacles) do
+    for _, obstacle in ipairs(Walls) do
         if checkCollision(testX, obstacle) then
             blockedX = true
             if dx > 0 then
@@ -238,7 +238,7 @@ function love.update(dt)
 
     local testY = { x = player.x, y = player.y + dy, width = player.width, height = player.height }
     local blockedY = false
-    for _, obstacle in ipairs(Obstacles) do
+    for _, obstacle in ipairs(Walls) do
         if checkCollision(testY, obstacle) then
             blockedY = true
             if dy > 0 then
