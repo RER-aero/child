@@ -120,6 +120,7 @@
   .glyph.spawn{ color:var(--green); }
   .glyph.end{ color:var(--red); }
   .glyph.text{ color:var(--blue); }
+  .glyph.walltext{ color:var(--blue); background:#20261a; }
 
   .field{ margin-bottom:12px; }
   .field label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em;}
@@ -153,6 +154,13 @@
   button.action.primary{ border-color:var(--amber); color:var(--amber); }
   button.action.primary:hover{ background:#1c1e12; }
   button.action.danger:hover{ border-color:var(--red); color:var(--red); }
+  button.action:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+    border-color:var(--line) !important;
+    color:var(--text) !important;
+    background:var(--panel-2) !important;
+  }
 
   /* --- canvas area --- */
   .canvas-wrap{
@@ -183,6 +191,7 @@
   .cell.spawn{ background:#0e120b; color:var(--green); }
   .cell.end{ background:#0e120b; color:var(--red); }
   .cell.text{ background:#0e120b; color:var(--blue); }
+  .cell.walltext{ background:#20261a; color:var(--blue); }
   .cell:hover{ outline:1px solid var(--amber); outline-offset:-1px; }
 
   /* --- right panel: export --- */
@@ -249,7 +258,7 @@
   <div>
     <div class="title">MAP FORGE <span>/ ascii level editor</span></div>
   </div>
-  <div class="sub" id="dims">16 × 12</div>
+  <div class="sub" id="dims">16 × 11</div>
 </header>
 
 <main>
@@ -278,7 +287,7 @@
     </button>
     <button class="tool" data-tile="A">
       <div class="glyph text">A</div>
-      <div class="label">Text<small>sign / message marker</small></div>
+      <div class="label">Text<small>sign; becomes $ on a wall</small></div>
       <kbd>5</kbd>
     </button>
 
@@ -290,7 +299,7 @@
       </div>
       <div class="field">
         <label>Height</label>
-        <input type="number" id="heightInput" min="3" max="60" value="12">
+        <input type="number" id="heightInput" min="3" max="60" value="11">
       </div>
     </div>
     <button class="action primary" id="resizeBtn">Resize grid</button>
@@ -335,7 +344,7 @@
 (function(){
   const state = {
     w: 16,
-    h: 12,
+    h: 11,
     tiles: [],
     tool: '#',
     painting: false,
@@ -365,6 +374,7 @@
     if(ch === '+') return 'spawn';
     if(ch === '=') return 'end';
     if(ch === 'A') return 'text';
+    if(ch === '$') return 'walltext';
     return 'floor';
   }
   function glyphFor(ch){
@@ -402,6 +412,10 @@
         }
       }
     }
+    const current = state.tiles[y][x];
+    // placing text on a wall (or a wall on existing text) merges into $
+    if(ch === 'A' && current === '#') ch = '$';
+    else if(ch === '#' && current === 'A') ch = '$';
     state.tiles[y][x] = ch;
     const idx = y*state.w + x;
     const cellEl = gridEl.children[idx];
@@ -456,7 +470,7 @@
     let w = parseInt(document.getElementById('widthInput').value, 10);
     let h = parseInt(document.getElementById('heightInput').value, 10);
     w = Math.max(3, Math.min(80, w||16));
-    h = Math.max(3, Math.min(60, h||12));
+    h = Math.max(3, Math.min(60, h||11));
     const old = state.tiles;
     const oldW = state.w, oldH = state.h;
     const fresh = blankMap(w, h);
@@ -491,18 +505,40 @@
     document.getElementById('exportOut').value = '{\n' + lines.join('\n') + '\n}';
   }
 
+  function mapIsValid(){
+    const rows = currentRows().join('');
+    return rows.includes('+') && rows.includes('=') && (rows.includes('A') || rows.includes('$'));
+  }
+
   function updateValidity(){
     const rows = currentRows().join('');
     const hasSpawn = rows.includes('+');
     const hasEnd = rows.includes('=');
+    const hasText = rows.includes('A') || rows.includes('$');
     let msg = [];
     msg.push(hasSpawn ? 'spawn set' : 'no spawn');
     msg.push(hasEnd ? 'end set' : 'no end');
+    msg.push(hasText ? 'text set' : 'no text');
     validEl.textContent = msg.join(' · ');
-    validEl.style.color = (hasSpawn && hasEnd) ? 'var(--green)' : 'var(--text-dim)';
+    const valid = hasSpawn && hasEnd && hasText;
+    validEl.style.color = valid ? 'var(--green)' : 'var(--text-dim)';
+
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    copyBtn.disabled = !valid;
+    downloadBtn.disabled = !valid;
+    const exportStatus = document.getElementById('exportStatus');
+    if(!valid){
+      exportStatus.textContent = 'Add a spawn (+), an end (=), and a text tile (A/$) to enable export.';
+      exportStatus.className = 'status err';
+    } else if(exportStatus.textContent.startsWith('Add a spawn')){
+      exportStatus.textContent = '';
+      exportStatus.className = 'status';
+    }
   }
 
   document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    if(!mapIsValid()) return;
     const out = document.getElementById('exportOut');
     const statusEl = document.getElementById('exportStatus');
     try{
@@ -519,6 +555,7 @@
   });
 
   document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    if(!mapIsValid()) return;
     const rows = currentRows();
     const blob = new Blob([JSON.stringify({map: rows}, null, 1)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
@@ -553,7 +590,7 @@
     }
     const w = Math.max(...lines.map(l=>l.length));
     const h = lines.length;
-    const allowed = new Set(['#','.','+','=','A']);
+    const allowed = new Set(['#','.','+','=','A','$']);
     const rows = lines.map(l=>{
       const arr = [];
       for(let i=0;i<w;i++){
