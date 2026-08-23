@@ -117,6 +117,7 @@ function loadLevel(map)
     local list = {}
     local spawnPoint = {}
     local endPoint = {}
+    local textPoint = {}
     for row, line in ipairs(map) do
         for col = 1, #line do
             local tile = line:sub(col, col)
