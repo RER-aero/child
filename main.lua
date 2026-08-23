@@ -6,7 +6,7 @@ local CurrentStory
 local player = { --initialize player variables, used for the size, speed, and posiiton of the player
     x = 100,
     y = 100,
-    speed = 160,
+    speed = 165,
     width = 48,
     height = 48,
     fill = "fill"
