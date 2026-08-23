@@ -252,10 +252,9 @@ function love.update(dt)
     if not blockedY then
         player.y = player.y + dy
     end
-    if checkGoal(testX, GoalPoint) or checkGoal(testY, GoalPoint) then
-        FreezePlayer = true
-
-        if GoalPoint.width > 1 and GoalPoint.height > 1 then
+    if checkGoal(player, GoalPoint) then
+        print("Touched Goal")
+        if GoalPoint.width >= 5 and GoalPoint.height >= 5 then
             GoalPoint.width = GoalPoint.width - 200 * dt
             GoalPoint.height = GoalPoint.height - 200 * dt
             player.width = GoalPoint.width
@@ -265,6 +264,7 @@ function love.update(dt)
             player.x = GoalPoint.x
             player.y = GoalPoint.y
         else
+            print("Moving on")
             playerDrawn = false
             nextLevel(dt)
         end
