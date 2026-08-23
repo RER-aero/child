@@ -169,7 +169,7 @@ function checkGoal(a, b)
         b.y < a.y + a.height
 end
 
-function nextLevel(dt)
+function nextLevel()
 CurrentLevel = CurrentLevel + 1
 startlevel(CurrentLevel)
 end
@@ -195,6 +195,7 @@ function love.draw()
         player.y = StartPoint.y
         playerDrawn = true
     end
+
     love.graphics.rectangle("fill", player.x, player.y, player.width, player.height)
     love.graphics.setColor(.1, .3, .1)
     love.graphics.rectangle("fill", GoalPoint.x, GoalPoint.y, GoalPoint.width, GoalPoint.height)
