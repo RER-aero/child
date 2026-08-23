@@ -252,21 +252,7 @@ function drawStorySelect()
     end
 end
 
-function drawStorySelect()
-    if not storyLayoutBuilt then
-        buildStorySelect()
-    end
 
-    love.graphics.setColor(1, 1, 1)
-    for _, story in ipairs(stories) do
-        love.graphics.rectangle("fill", story.x, story.y, story.width, story.height)
-    end
-
-    for _, name in ipairs(names) do
-        love.graphics.setColor(.5, .5, .5)
-        love.graphics.print(name.text, name.x, name.y, 0, 2.4, 2.4)
-    end
-end
 function HoveringOverStory(mx, my)
     for _, name in ipairs(names) do
         if mx > name.x and mx < name.x + 150 and my > name.y and my < name.y + 150 then
