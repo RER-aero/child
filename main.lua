@@ -185,7 +185,7 @@ function startlevel(level)
     BeginDrawingLevel = true
 end
 
-
+DrawText = true
 function love.draw()
     love.graphics.setColor(1, 1, 1) -- white for the player
     if not playerDrawn then
@@ -202,6 +202,10 @@ function love.draw()
     for _, obstacle in ipairs(Obstacles) do
         love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
     end
+        if DrawText then
+            love.graphics.setColor(.5, .5, .5)
+            love.graphics.print(levelText[CurrentLevel], TextPoint.x, TextPoint.y, 0, 1.1, 1.1)
+        end
 end
 end
 
