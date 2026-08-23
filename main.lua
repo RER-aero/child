@@ -272,12 +272,12 @@ function love.update(dt)
     end
 
     if BeginDrawingLevel then
-    if player.width < 48 and player.height <  48 then
+        if player.width < 48 and player.height < 48 then
             player.width = player.width + 50 * dt
             player.height = player.height + 50 * dt
             DrawText = false
     end
-    if  player.width > 48 and player.height > 48 then
+        if player.width > 48 and player.height > 48 then
       player.width = 48
             player.height = 48
             playerDrawn = true
