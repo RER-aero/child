@@ -1,3 +1,8 @@
+local IsInMenu
+local IsInStorySelect
+local IsInLevelSelect
+local CurrentStory
+
 local player = { --initialize player variables, used for the size, speed, and posiiton of the player
     x = 100,
     y = 100,
@@ -14,10 +19,12 @@ local tileSize = 50       --tile size for obstacle walls
 
 local playerDrawn = false
 function love.load()
-    startlevel(1)
+    IsInMenu = true
+
+    
 end
 
-CurrentLevel = 1
+
 
 function newObstacle(x, y, width, height)
     return {
@@ -86,23 +93,48 @@ end
 
 function nextLevel()
     CurrentLevel = CurrentLevel + 1
-    startlevel(CurrentLevel)
+    startLevel()
+end
+    local chunk 
+
+function startStory(story)
+    local loaded, err = love.filesystem.load("stories/" .. story .. ".lua")
+    if not loaded then
+        print("Failed to load story '" .. story .. "': " .. tostring(err))
+        IsInLevelSelect = false
+        return
+    end
+    chunk = loaded
+    CurrentLevel = 1
+    startLevel()
 end
 
-function startlevel(level)
-    local map = loadLevel(levelMap[level])
+
+function startLevel()
+    local w = chunk()
+    local map = loadLevel(w.levelMap[CurrentLevel])
     Walls = map[1]
     GoalPoint = map[3]
     StartPoint = map[2]
     TextPoint = map[4]
+    levelText = w.levelText   
     player.width = 0
     player.height = 0
     FreezePlayer = true
     BeginDrawingLevel = true
+    IsInMenu = false
 end
 
 DrawText = true
 function love.draw()
+    if not IsInMenu then
+        drawGame()
+    else
+        drawMenu()
+    end
+end
+
+function drawGame()
     love.graphics.setColor(1, 1, 1) -- white for the player
     if not playerDrawn then
         love.graphics.rectangle("fill", StartPoint.x, StartPoint.y, player.width, player.height)
@@ -126,84 +158,237 @@ function love.draw()
     end
 end
 
-function love.update(dt)
-    local dx = 0
-    local dy = 0
-    if not FreezePlayer then -- make sure we are allowed to move the player
-        if love.keyboard.isDown("right") then dx = dx + player.speed * dt end
-        if love.keyboard.isDown("left") then dx = dx - player.speed * dt end
-        if love.keyboard.isDown("down") then dy = dy + player.speed * dt end
-        if love.keyboard.isDown("up") then dy = dy - player.speed * dt end
-    end
+FreezePlayer = false
 
-    local testX = { x = player.x + dx, y = player.y, width = player.width, height = player.height }
-    local blockedX = false
-    for _, obstacle in ipairs(Walls) do
-        if checkCollision(testX, obstacle) then
-            blockedX = true
-            if dx > 0 then
-                player.x = obstacle.x - player.width
-            elseif dx < 0 then
-                player.x = obstacle.x + obstacle.width
-            end
-            break
-        end
-    end
-    if not blockedX then
-        player.x = player.x + dx
-    end
 
-    local testY = { x = player.x, y = player.y + dy, width = player.width, height = player.height }
-    local blockedY = false
-    for _, obstacle in ipairs(Walls) do
-        if checkCollision(testY, obstacle) then
-            blockedY = true
-            if dy > 0 then
-                player.y = obstacle.y - player.height
-            elseif dy < 0 then
-                player.y = obstacle.y + obstacle.height
-            end
-            break
-        end
+local windowHeight = love.graphics.getHeight()
+local windowWidth = love.graphics.getWidth()
+local startButton = {
+    x = windowWidth / 2,
+    y = windowHeight / 2
+}
+function drawMenu()
+    if IsInMenu and not IsInStorySelect then
+        love.graphics.rectangle("line", startButton.x, startButton.y, 150, 75)
+        love.graphics.print("Begin", startButton.x + 20, startButton.y + 25, 0, 2, 2)
     end
-    if not blockedY then
-        player.y = player.y + dy
-    end
-    if checkGoal(player, GoalPoint) then
-        print("Touched Goal")
-        if GoalPoint.width >= 5 and GoalPoint.height >= 5 then
-            GoalPoint.width = GoalPoint.width - 200 * dt
-            GoalPoint.height = GoalPoint.height - 200 * dt
-            player.width = GoalPoint.width
-            player.height = GoalPoint.height
-            GoalPoint.x = GoalPoint.x + 100 * dt
-            GoalPoint.y = GoalPoint.y + 100 * dt
-            player.x = GoalPoint.x
-            player.y = GoalPoint.y
-        else
-            print("Moving on")
-            playerDrawn = false
-            FreezePlayer = true
-            nextLevel()
-        end
-    end
-
-    if BeginDrawingLevel then
-        if player.width < 48 and player.height < 48 then
-            player.width = player.width + 50 * dt
-            player.height = player.height + 50 * dt
-            DrawText = false
-        end
-        if player.width > 48 and player.height > 48 then
-            player.width = 48
-            player.height = 48
-            playerDrawn = true
-            print("Player Ready")
-            FreezePlayer = false
-            BeginDrawingLevel = false
-            DrawText = true
-        end
+    if IsInStorySelect then
+        drawStorySelect()
     end
 end
 
-FreezePlayer = false
+local storyLayout = {
+
+    "................",
+    ".$....$....$....",
+    "................",
+    "................",
+    "................",
+    ".$....$....$....",
+    "................",
+    "................",
+    "................",
+    ".$....$....$....",
+
+
+}
+local storyNames = {
+    "Fear",
+    "Emptiness",
+    "Loss",
+    "coming soon",
+    "coming soon",
+    "coming soon",
+    "coming soon",
+    "coming soon",
+    "coming soon",
+
+}
+function storyBuilder(text, x, y)
+    return {
+        text = text,
+        x = x,
+        y = y,
+    }
+end
+local stories = {}
+local names = {}
+local storyLayoutBuilt = false
+
+function buildStorySelect()
+    stories = {}
+    names = {}
+    local storyC = 0
+    for row, line in ipairs(storyLayout) do
+        for col = 1, #line do
+            local tile = line:sub(col, col)
+            local x = (col - 1) * tileSize
+            local y = (row - 1) * tileSize
+            if tile == "#" then
+                table.insert(stories, newObstacle(x, y, tileSize, tileSize))
+            elseif tile == "$" then
+                storyC = storyC + 1
+                table.insert(stories, newObstacle(x, y, tileSize * 3, tileSize * 3))
+                table.insert(names, storyBuilder(storyNames[storyC], x, y))
+            end
+        end
+    end
+    storyLayoutBuilt = true
+end
+
+function drawStorySelect()
+    if not storyLayoutBuilt then
+        buildStorySelect()
+    end
+
+    love.graphics.setColor(1, 1, 1)
+    for _, story in ipairs(stories) do
+        love.graphics.rectangle("fill", story.x, story.y, story.width, story.height)
+    end
+
+    for _, name in ipairs(names) do
+        love.graphics.setColor(.5, .5, .5)
+        love.graphics.print(name.text, name.x, name.y, 0, 2.4, 2.4)
+    end
+end
+
+function drawStorySelect()
+    if not storyLayoutBuilt then
+        buildStorySelect()
+    end
+
+    love.graphics.setColor(1, 1, 1)
+    for _, story in ipairs(stories) do
+        love.graphics.rectangle("fill", story.x, story.y, story.width, story.height)
+    end
+
+    for _, name in ipairs(names) do
+        love.graphics.setColor(.5, .5, .5)
+        love.graphics.print(name.text, name.x, name.y, 0, 2.4, 2.4)
+    end
+end
+function HoveringOverStory(mx, my)
+    for _, name in ipairs(names) do
+        if mx > name.x and mx < name.x + 150 and my > name.y and my < name.y + 150 then
+            return { bool = true,
+                     name = tostring(name.text) }
+        end
+    end
+    return { bool = false,
+             name = nil }
+end
+
+function love.update(dt)
+    if IsInMenu then
+        local mouseX = love.mouse.getX()
+        local mouseY = love.mouse.getY()
+        if not IsInStorySelect and not IsInLevelSelect then
+            if mouseX > startButton.x and mouseX < startButton.x + 150 and mouseY > startButton.y and mouseY < startButton.y + 75 then
+                if love.mouse.isDown(1) then
+                    print("Begin Clicked")
+                    IsInStorySelect = true
+                end
+            end
+        end
+        if IsInStorySelect and not IsInLevelSelect then
+            local hovStory = HoveringOverStory(mouseX, mouseY)
+
+           if hovStory.bool and love.mouse.isDown(1) then
+    if hovStory.name ~= "coming soon" then
+        IsInLevelSelect = true
+        CurrentStory = hovStory.name
+        startStory(CurrentStory)
+    end
+end
+        end
+        
+    end
+
+
+
+
+
+
+
+
+
+    if not IsInMenu then
+        local dx = 0
+        local dy = 0
+        if not FreezePlayer then -- make sure we are allowed to move the player
+            if love.keyboard.isDown("right") then dx = dx + player.speed * dt end
+            if love.keyboard.isDown("left") then dx = dx - player.speed * dt end
+            if love.keyboard.isDown("down") then dy = dy + player.speed * dt end
+            if love.keyboard.isDown("up") then dy = dy - player.speed * dt end
+        end
+
+        local testX = { x = player.x + dx, y = player.y, width = player.width, height = player.height }
+        local blockedX = false
+        for _, obstacle in ipairs(Walls) do
+            if checkCollision(testX, obstacle) then
+                blockedX = true
+                if dx > 0 then
+                    player.x = obstacle.x - player.width
+                elseif dx < 0 then
+                    player.x = obstacle.x + obstacle.width
+                end
+                break
+            end
+        end
+        if not blockedX then
+            player.x = player.x + dx
+        end
+
+        local testY = { x = player.x, y = player.y + dy, width = player.width, height = player.height }
+        local blockedY = false
+        for _, obstacle in ipairs(Walls) do
+            if checkCollision(testY, obstacle) then
+                blockedY = true
+                if dy > 0 then
+                    player.y = obstacle.y - player.height
+                elseif dy < 0 then
+                    player.y = obstacle.y + obstacle.height
+                end
+                break
+            end
+        end
+        if not blockedY then
+            player.y = player.y + dy
+        end
+        if checkGoal(player, GoalPoint) then
+            print("Touched Goal")
+            if GoalPoint.width >= 5 and GoalPoint.height >= 5 then
+                GoalPoint.width = GoalPoint.width - 200 * dt
+                GoalPoint.height = GoalPoint.height - 200 * dt
+                player.width = GoalPoint.width
+                player.height = GoalPoint.height
+                GoalPoint.x = GoalPoint.x + 100 * dt
+                GoalPoint.y = GoalPoint.y + 100 * dt
+                player.x = GoalPoint.x
+                player.y = GoalPoint.y
+            else
+                print("Moving on")
+                playerDrawn = false
+                FreezePlayer = true
+                nextLevel()
+            end
+        end
+
+        if BeginDrawingLevel then
+            if player.width < 48 and player.height < 48 then
+                player.width = player.width + 50 * dt
+                player.height = player.height + 50 * dt
+                DrawText = false
+            end
+            if player.width > 48 and player.height > 48 then
+                player.width = 48
+                player.height = 48
+                playerDrawn = true
+                print("Player Ready")
+                FreezePlayer = false
+                BeginDrawingLevel = false
+                DrawText = true
+            end
+        end
+    end
+end
