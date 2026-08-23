@@ -178,6 +178,10 @@ function startlevel(level)
     Obstacles = map[1]
     GoalPoint = map[3]
     StartPoint = map[2]
+    TextPoint = map[4]
+    player.width = 0
+    player.height = 0
+    FreezePlayer = true
     BeginDrawingLevel = true
 end
 
