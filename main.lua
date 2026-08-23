@@ -121,8 +121,9 @@ end
 
 function startLevel()
     local w = chunk()
+    if w.levelMap[CurrentLevel] ~= nil then
     local map = loadLevel(w.levelMap[CurrentLevel])
-    if map then
+     
     Walls = map[1]
     GoalPoint = map[3]
     StartPoint = map[2]
@@ -134,9 +135,12 @@ function startLevel()
     BeginDrawingLevel = true
     IsInMenu = false
     else
+        IsInMenu = true
         IsInStorySelect = true
         FreezePlayer = true
+      CurrentStory = nil
     end
+
 end
 
 DrawText = true
@@ -160,6 +164,7 @@ function drawGame()
     love.graphics.rectangle(player.fill, player.x, player.y, player.width, player.height)
     love.graphics.setColor(.1, .3, .1)
     love.graphics.rectangle("fill", GoalPoint.x, GoalPoint.y, GoalPoint.width, GoalPoint.height)
+   -- print(tostring(GoalPoint.height) .. tostring(GoalPoint.width))
     love.graphics.setColor(0.2, 0.2, 0.2) -- dark grey for Walls
     if playerDrawn then
         for _, obstacle in ipairs(Walls) do
@@ -283,10 +288,11 @@ function HoveringOverStory(mx, my)
 end
 
 function love.update(dt)
+    print(tostring(CurrentStory))
     if IsInMenu then
         local mouseX = love.mouse.getX()
         local mouseY = love.mouse.getY()
-        if not IsInStorySelect and not IsInLevelSelect then
+        if not IsInStorySelect then
             if mouseX > startButton.x and mouseX < startButton.x + 150 and mouseY > startButton.y and mouseY < startButton.y + 75 then
                 if love.mouse.isDown(1) then
                     print("Begin Clicked")
@@ -294,24 +300,17 @@ function love.update(dt)
                 end
             end
         end
-        if IsInStorySelect and not IsInLevelSelect then
+        if IsInStorySelect then
             local hovStory = HoveringOverStory(mouseX, mouseY)
 
             if hovStory.bool and love.mouse.isDown(1) then
                 if hovStory.name ~= "coming soon" then
-                    IsInLevelSelect = true
                     CurrentStory = hovStory.name
                     startStory(CurrentStory)
                 end
             end
         end
     end
-
-
-
-
-
-
 
 
 
@@ -358,7 +357,7 @@ function love.update(dt)
         if not blockedY then
             player.y = player.y + dy
         end
-        if checkGoal(player, GoalPoint) then
+        if not FreezePlayer and checkGoal(player, GoalPoint) then
             print("Touched Goal")
             if GoalPoint.width >= 5 and GoalPoint.height >= 5 then
                 GoalPoint.width = GoalPoint.width - 200 * dt
@@ -370,9 +369,12 @@ function love.update(dt)
                 player.x = GoalPoint.x
                 player.y = GoalPoint.y
             else
+             
                 print("Moving on")
                 playerDrawn = false
                 FreezePlayer = true
+                GoalPoint.width = tileSize
+                GoalPoint.height = tileSize
                 nextLevel()
             end
         end
