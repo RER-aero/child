@@ -136,10 +136,22 @@ function loadLevel(map)
                     width = 50,
                     height = 50,
                 }
+            elseif tile == "A" then
+                textPoint = {
+                    x = x,
+                    y = y
+                }
+            elseif tile == "$" then
+                textPoint = {
+                    x = x,
+                    y = y
+                }
+                table.insert(list, newObstacle(x, y, tileSize, tileSize))
             end
         end
     end
-    return { list, spawnPoint, endPoint }
+    print("Level Parsed")
+    return { list, spawnPoint, endPoint, textPoint }
 end
 
 function checkCollision(a, b)
