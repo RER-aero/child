@@ -266,14 +266,16 @@ function love.update(dt)
         else
             print("Moving on")
             playerDrawn = false
-            nextLevel(dt)
+            FreezePlayer = true
+            nextLevel()
         end
     end
 
     if BeginDrawingLevel then
     if player.width < 48 and player.height <  48 then
             player.width = player.width + 50 * dt
-            player.height = player.height + 50 *dt
+            player.height = player.height + 50 * dt
+            DrawText = false
     end
     if  player.width > 48 and player.height > 48 then
       player.width = 48
@@ -282,6 +284,7 @@ function love.update(dt)
             print("Player Ready")
             FreezePlayer = false
             BeginDrawingLevel = false
+            DrawText = true
     end
 end
 end
