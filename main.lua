@@ -11,11 +11,11 @@ local GoalPoint = { --keep track of our goal tile size
 }
 local tileSize = 50 --tile size for obstacle walls
 
-local levelMap = { -- where we store all of our levels
+local levelMap = {  -- where we store all of our levels
 
     {   "################",
         "#..............#",
-        "#..............#",
+        "#....A.........#",
         "#..............#",
         "#..............#",
         "#..............#",
@@ -26,7 +26,7 @@ local levelMap = { -- where we store all of our levels
         "#..............#",
         "################" },
 
-    {   "################",
+    { "################",
         "#..............#",
         "#......=.......#",
         "#..............#",
@@ -35,11 +35,68 @@ local levelMap = { -- where we store all of our levels
         "#.....#...#....#",
         "#.....###......#",
         "#..............#",
-        "#............+.#",
+        "#...A........+.#",
         "#..............#",
-        "################" }
+        "################" },
+    {
+        "################",
+        "#..............#",
+        "#...#..#####...#",
+        "#...#..#+####..#",
+        "#...#..#..###..#",
+        "#...#...#.###..#",
+        "#...#####.###..#",
+        "#........=##...#",
+        "#.....#####....#",
+        "#..............#",
+        "#.....A........#",
+        "################" },
+    {
+        "################",
+        "#+.............#",
+        "##############.#",
+        "#............#.#",
+        "#.#####$####.#.#",
+        "#.##########.#.#",
+        "#.#.......=#.#.#",
+        "#.#.########.#.#",
+        "#.#..........#.#",
+        "#.############.#",
+        "#..............#",
+        "################"
+    },
+ {
+ "################",
+ "#+.............#",
+ "#....######....#",
+ "#...#......#...#",
+ "#...#.#..#.#...#",
+ "#...#A.....#...#",
+ "#...########...#",
+ "#..............#",
+ "#...#.#..#.#...#",
+ "#....######=...#",
+ "#..............#",
+ "################"
+}
+}
+local levelText = {
+    "What brings you here, Child?",
+    "Fear?",
+    "You think your fears are what make you.",
+    "Im here to tell you you're wrong.",
+    "Our deepest fear is not that we are inadequate,",
+    "Our deepest fear is that we are powerful beyond measure,",
+    "Fear is a powerful thing.",
+    "Sometimes fear is an overpowering thing.",
+    "But if you can figure out a way \n to harness your fear...",
+    "and if you truly were afraid...",
+    "You wouldnt be on this journey.",
+
+
 
 }
+
 local playerDrawn = false
 function love.load()
     startlevel(1)
