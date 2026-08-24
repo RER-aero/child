@@ -259,15 +259,16 @@ function drawStorySelect()
     if not storyLayoutBuilt then
         buildStorySelect()
     end
-
-    love.graphics.setColor(1, 1, 1)
+local size 
+    love.graphics.setColor(.8, .8, 1)
     for _, story in ipairs(stories) do
         love.graphics.rectangle("fill", story.x, story.y, story.width, story.height)
+        size = story.width
     end
 
     for _, name in ipairs(names) do
         love.graphics.setColor(.5, .5, .5)
-        love.graphics.print(name.text, name.x, name.y, 0, 2.4, 2.4)
+        love.graphics.print(name.text, name.x, name.y + size/3 , 0, 2.4, 2.4)
     end
 end
 
