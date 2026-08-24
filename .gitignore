@@ -3,6 +3,7 @@ makelove-build/
 dist/
 .build_work/
 *.love
+makelove.toml
 
 # Build tooling — not part of the repo
 build_all.sh
