@@ -214,12 +214,12 @@ local storyNames = {
     "Fear",
     "Emptiness",
     "Loss",
-    "coming soon",
-    "coming soon",
-    "coming soon",
-    "coming soon",
-    "coming soon",
-    "coming soon",
+    "coming \nsoon",
+    "coming \nsoon",
+    "coming \nsoon",
+    "coming \nsoon",
+    "coming \nsoon",
+    "coming \nsoon",
 
 }
 function storyBuilder(text, x, y)
