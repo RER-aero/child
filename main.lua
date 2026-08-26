@@ -269,16 +269,16 @@ end
 FreezePlayer = false
 
 
-local windowHeight = love.graphics.getHeight()
-local windowWidth = love.graphics.getWidth()
+local windowHeight = 600
+local windowWidth = 800
 local startButton = {
-    x = windowWidth / 2,
-    y = windowHeight / 2
+    x = windowWidth / 2 - 50,
+    y = windowHeight / 2 - 20,
 }
 function drawMenu()
     if IsInMenu and not IsInStorySelect then
-        love.graphics.rectangle("line", startButton.x, startButton.y, 150, 75)
-        love.graphics.print("Begin", startButton.x + 20, startButton.y + 25, 0, 2, 2)
+        love.graphics.rectangle("line", startButton.x - 50, startButton.y -20, 150, 75)
+        love.graphics.print("Begin", startButton.x , startButton.y , 0, 2, 2)
     end
     if IsInStorySelect then
         drawStorySelect()
