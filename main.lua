@@ -107,8 +107,8 @@ function loadLevel(map)
                 table.insert(spikeList, newTrap(x, y, tileSize, tileSize, "fill", false))
             elseif tile == "o" then
                 table.insert(buttonList, {
-                    x = x,
-                    y = y,
+                    x = x + tileSize/2,
+                    y = y + tileSize/2,
                     activated = false,
                     mode = "fill",
                     radius = tileSize / 2
