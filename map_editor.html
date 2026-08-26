@@ -73,7 +73,7 @@
   }
 
   /* --- tool palette --- */
-  .tool{
+  .tool, .modebtn{
     display:flex;
     align-items:center;
     gap:10px;
@@ -90,13 +90,13 @@
     text-align:left;
     transition:border-color .12s, background .12s;
   }
-  .tool:hover{ border-color:#3a4a2f; }
-  .tool.active{
+  .tool:hover, .modebtn:hover{ border-color:#3a4a2f; }
+  .tool.active, .modebtn.active{
     border-color:var(--amber);
     background:#1c1e12;
     box-shadow: inset 0 0 0 1px rgba(255,184,77,0.25);
   }
-  .tool .glyph{
+  .tool .glyph, .modebtn .glyph{
     width:26px; height:26px;
     display:flex; align-items:center; justify-content:center;
     background:#0c0f0a;
@@ -105,8 +105,8 @@
     font-weight:700;
     flex-shrink:0;
   }
-  .tool .label small{ display:block; color:var(--text-dim); font-size:10px; font-weight:400; }
-  .tool kbd{
+  .tool .label small, .modebtn .label small{ display:block; color:var(--text-dim); font-size:10px; font-weight:400; }
+  .tool kbd, .modebtn kbd{
     margin-left:auto;
     font-size:10px;
     color:var(--text-dim);
@@ -123,6 +123,10 @@
   .glyph.text{ color:var(--blue); }
   .glyph.walltext{ color:var(--blue); background:#20261a; }
   .glyph.walltext2{ color:var(--blue); background:#26221a; }
+  .glyph.spike-on{ color:var(--red); }
+  .glyph.spike-off{ color:var(--text-dim); }
+  .glyph.button-tile{ color:var(--amber); }
+  .glyph.modeicon{ color:var(--amber); }
 
   .field{ margin-bottom:12px; }
   .field label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em;}
@@ -196,6 +200,9 @@
   .cell.text{ background:#0e120b; color:var(--blue); }
   .cell.walltext{ background:#20261a; color:var(--blue); }
   .cell.walltext2{ background:#26221a; color:var(--blue); }
+  .cell.spike-on{ background:#1c0f0f; color:var(--red); }
+  .cell.spike-off{ background:#0e120b; color:var(--text-dim); }
+  .cell.button-tile{ background:#0e120b; color:var(--amber); }
   .cell:hover{ outline:1px solid var(--amber); outline-offset:-1px; }
 
   /* --- right panel: export --- */
@@ -299,6 +306,38 @@
       <div class="label">Wall (alt)<small>solid; A on it makes &amp;</small></div>
       <kbd>6</kbd>
     </button>
+    <button class="tool" data-tile="^">
+      <div class="glyph spike-on">^</div>
+      <div class="label">Spike (active)<small>hazard, deals damage</small></div>
+      <kbd>7</kbd>
+    </button>
+    <button class="tool" data-tile="v">
+      <div class="glyph spike-off">v</div>
+      <div class="label">Spike (inactive)<small>safe, can be toggled</small></div>
+      <kbd>8</kbd>
+    </button>
+    <button class="tool" data-tile="o">
+      <div class="glyph button-tile">o</div>
+      <div class="label">Button<small>toggles nearby spikes</small></div>
+      <kbd>9</kbd>
+    </button>
+
+    <h2 style="margin-top:20px;">Tools</h2>
+    <button class="modebtn active" data-mode="brush">
+      <div class="glyph modeicon">P</div>
+      <div class="label">Brush<small>click / drag to paint</small></div>
+      <kbd>B</kbd>
+    </button>
+    <button class="modebtn" data-mode="bucket">
+      <div class="glyph modeicon">F</div>
+      <div class="label">Paint bucket<small>fill connected area</small></div>
+      <kbd>G</kbd>
+    </button>
+    <button class="modebtn" data-mode="line">
+      <div class="glyph modeicon">L</div>
+      <div class="label">Line<small>drag to draw a straight line</small></div>
+      <kbd>L</kbd>
+    </button>
 
     <h2 style="margin-top:20px;">Grid size</h2>
     <div class="row2">
@@ -311,12 +350,13 @@
         <input type="number" id="heightInput" min="3" max="60" value="11">
       </div>
     </div>
+    <button class="action" id="undoBtn" disabled>Undo <span style="color:var(--text-dim);">(Ctrl+Z)</span></button>
     <button class="action primary" id="resizeBtn">Resize grid</button>
     <button class="action" id="borderBtn">Wall the border</button>
     <button class="action danger" id="clearBtn">Clear all</button>
 
     <div class="legend">
-      <span>Drag = paint continuously. Right-click = erase to floor.</span>
+      <span>Drag = paint continuously (brush mode). Right-click = erase to floor.</span>
     </div>
   </div>
 
@@ -356,12 +396,47 @@
     h: 11,
     tiles: [],
     tool: '#',
+    mode: 'brush',
     painting: false,
+    lineStart: null,
+    lineEnd: null,
+    lineChar: null,
   };
 
   const gridEl = document.getElementById('grid');
   const dimsEl = document.getElementById('dims');
   const validEl = document.getElementById('validStatus');
+
+  // --- undo history ---
+  const history = [];
+  const MAX_HISTORY = 100;
+
+  function cloneTiles(tiles){
+    return tiles.map(row => row.slice());
+  }
+
+  function pushHistory(){
+    history.push({ w: state.w, h: state.h, tiles: cloneTiles(state.tiles) });
+    if(history.length > MAX_HISTORY) history.shift();
+    updateUndoBtn();
+  }
+
+  function undo(){
+    if(history.length === 0) return;
+    const prev = history.pop();
+    state.w = prev.w;
+    state.h = prev.h;
+    state.tiles = prev.tiles;
+    document.getElementById('widthInput').value = state.w;
+    document.getElementById('heightInput').value = state.h;
+    render();
+    updateUndoBtn();
+  }
+
+  function updateUndoBtn(){
+    const btn = document.getElementById('undoBtn');
+    if(btn) btn.disabled = history.length === 0;
+  }
 
   function blankMap(w, h){
     const rows = [];
@@ -386,6 +461,9 @@
     if(ch === '$') return 'walltext';
     if(ch === '&') return 'walltext2';
     if(ch === '|') return 'wall2';
+    if(ch === '^') return 'spike-on';
+    if(ch === 'v') return 'spike-off';
+    if(ch === 'o') return 'button-tile';
     return 'floor';
   }
   function glyphFor(ch){
@@ -449,34 +527,126 @@
     });
   });
 
+  // mode selection (brush / bucket / line)
+  document.querySelectorAll('.modebtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.modebtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+    });
+  });
+
   document.addEventListener('keydown', (e)=>{
-    const map = {'1':'#','2':'.','3':'+','4':'=','5':'A','6':'|'};
-    if(map[e.key]){
-      const tile = map[e.key];
+    const tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return; // don't hijack typing (lets native text undo work there too)
+
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z'){
+      e.preventDefault();
+      undo();
+      return;
+    }
+
+    const tileMap = {'1':'#','2':'.','3':'+','4':'=','5':'A','6':'|','7':'^','8':'v','9':'o'};
+    if(tileMap[e.key]){
+      const tile = tileMap[e.key];
       document.querySelectorAll('.tool').forEach(b=>{
         b.classList.toggle('active', b.dataset.tile === tile);
       });
       state.tool = tile;
+      return;
+    }
+
+    const modeMap = {'b':'brush','g':'bucket','l':'line'};
+    const key = e.key.toLowerCase();
+    if(modeMap[key]){
+      const mode = modeMap[key];
+      document.querySelectorAll('.modebtn').forEach(b=>{
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      state.mode = mode;
     }
   });
+
+  // flood fill: replaces the contiguous region matching the clicked cell's tile
+  function floodFill(x, y, newTile){
+    if(x<0||y<0||x>=state.w||y>=state.h) return;
+    const target = state.tiles[y][x];
+    if(target === newTile) return;
+    const stack = [[x,y]];
+    while(stack.length){
+      const [cx,cy] = stack.pop();
+      if(cx<0||cy<0||cx>=state.w||cy>=state.h) continue;
+      if(state.tiles[cy][cx] !== target) continue;
+      setTile(cx, cy, newTile);
+      stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+    }
+  }
+
+  // straight line between two grid points (Bresenham), using the same
+  // per-cell placement rules (wall/text merges, single spawn/end) as setTile
+  function drawLine(x0, y0, x1, y1, ch){
+    let dx = Math.abs(x1-x0), sx = x0<x1 ? 1 : -1;
+    let dy = -Math.abs(y1-y0), sy = y0<y1 ? 1 : -1;
+    let err = dx + dy;
+    while(true){
+      setTile(x0, y0, ch);
+      if(x0===x1 && y0===y1) break;
+      const e2 = 2*err;
+      if(e2 >= dy){ err += dy; x0 += sx; }
+      if(e2 <= dx){ err += dx; y0 += sy; }
+    }
+  }
 
   // painting on grid
   gridEl.addEventListener('mousedown', (e)=>{
     const cell = e.target.closest('.cell');
     if(!cell) return;
     e.preventDefault();
-    state.painting = true;
+    const x = +cell.dataset.x, y = +cell.dataset.y;
     const ch = e.button === 2 ? '.' : state.tool;
-    setTile(+cell.dataset.x, +cell.dataset.y, ch);
+
+    pushHistory(); // snapshot before this stroke/fill/line begins
+
+    if(state.mode === 'bucket'){
+      floodFill(x, y, ch);
+      return;
+    }
+    if(state.mode === 'line'){
+      state.painting = true;
+      state.lineStart = {x, y};
+      state.lineEnd = {x, y};
+      state.lineChar = ch;
+      return;
+    }
+    // brush mode
+    state.painting = true;
+    setTile(x, y, ch);
   });
+
   gridEl.addEventListener('mouseover', (e)=>{
     if(!state.painting) return;
     const cell = e.target.closest('.cell');
     if(!cell) return;
-    setTile(+cell.dataset.x, +cell.dataset.y, state.tool);
+    const x = +cell.dataset.x, y = +cell.dataset.y;
+    if(state.mode === 'brush'){
+      setTile(x, y, state.tool);
+    } else if(state.mode === 'line'){
+      state.lineEnd = {x, y};
+    }
   });
+
   gridEl.addEventListener('contextmenu', (e)=> e.preventDefault());
-  document.addEventListener('mouseup', ()=> state.painting = false);
+
+  document.addEventListener('mouseup', ()=>{
+    if(state.mode === 'line' && state.painting && state.lineStart){
+      const end = state.lineEnd || state.lineStart;
+      drawLine(state.lineStart.x, state.lineStart.y, end.x, end.y, state.lineChar);
+      state.lineStart = null;
+      state.lineEnd = null;
+      state.lineChar = null;
+    }
+    state.painting = false;
+  });
 
   // resize
   document.getElementById('resizeBtn').addEventListener('click', ()=>{
@@ -484,6 +654,7 @@
     let h = parseInt(document.getElementById('heightInput').value, 10);
     w = Math.max(3, Math.min(80, w||16));
     h = Math.max(3, Math.min(60, h||11));
+    pushHistory();
     const old = state.tiles;
     const oldW = state.w, oldH = state.h;
     const fresh = blankMap(w, h);
@@ -497,12 +668,14 @@
   });
 
   document.getElementById('borderBtn').addEventListener('click', ()=>{
+    pushHistory();
     for(let x=0;x<state.w;x++){ state.tiles[0][x]='#'; state.tiles[state.h-1][x]='#'; }
     for(let y=0;y<state.h;y++){ state.tiles[y][0]='#'; state.tiles[y][state.w-1]='#'; }
     render();
   });
 
   document.getElementById('clearBtn').addEventListener('click', ()=>{
+    pushHistory();
     state.tiles = blankMap(state.w, state.h);
     for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) if(!(y===0||y===state.h-1||x===0||x===state.w-1)) state.tiles[y][x]='.';
     render();
@@ -603,7 +776,7 @@
     }
     const w = Math.max(...lines.map(l=>l.length));
     const h = lines.length;
-    const allowed = new Set(['#','.','+','=','A','$','|','&']);
+    const allowed = new Set(['#','.','+','=','A','$','|','&','^','v','o']);
     const rows = lines.map(l=>{
       const arr = [];
       for(let i=0;i<w;i++){
@@ -612,6 +785,7 @@
       }
       return arr;
     });
+    pushHistory();
     state.w = w; state.h = h; state.tiles = rows;
     document.getElementById('widthInput').value = w;
     document.getElementById('heightInput').value = h;
@@ -620,6 +794,8 @@
     statusEl.className = 'status ok';
     setTimeout(()=>{ statusEl.textContent=''; }, 3000);
   });
+
+  document.getElementById('undoBtn').addEventListener('click', undo);
 
   render();
 })();
