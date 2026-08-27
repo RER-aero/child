@@ -18,94 +18,170 @@
     --cell: 26px;
   }
   *{box-sizing:border-box;}
-  html{ scroll-behavior:smooth; }
   html,body{height:100%;}
   body{
     margin:0;
-    padding-top:52px;
+    overflow:hidden;
     background:
       radial-gradient(circle at 15% 0%, #16200f 0%, transparent 55%),
       var(--bg);
     color:var(--text);
     font-family: "JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace;
     display:flex;
-    flex-direction:column;
-    min-height:100vh;
+    flex-direction:row;
   }
+
+  /* ============ SIDE NAV ============ */
+  .side-nav{
+    flex:0 0 76px;
+    width:76px;
+    height:100vh;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    padding-top:10px;
+    gap:4px;
+  }
+  .side-nav-btn{
+    position:relative;
+    background:none;
+    border:none;
+    border-left:2px solid transparent;
+    color:var(--text-dim);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    padding:12px 4px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    transition:color .12s, background .12s, border-color .12s;
+  }
+  .side-nav-btn:hover{ color:var(--text); background:var(--panel-2); }
+  .side-nav-btn.active{
+    color:var(--amber);
+    border-left-color:var(--amber);
+    background:#1c1e12;
+  }
+  .side-nav-btn .icon{ font-size:19px; line-height:1; }
+  .side-nav-btn .badge{
+    position:absolute;
+    top:6px;
+    right:10px;
+    background:var(--amber);
+    color:#1a1400;
+    font-size:9px;
+    font-weight:700;
+    border-radius:8px;
+    padding:1px 5px;
+    min-width:14px;
+    line-height:1.4;
+  }
+  .side-nav-btn .badge:empty, .side-nav-btn .badge[data-zero="true"]{ display:none; }
+
+  @media (max-width: 760px){
+    body{ flex-direction:column; }
+    .side-nav{
+      flex:0 0 auto;
+      width:100%;
+      height:auto;
+      flex-direction:row;
+      justify-content:center;
+      padding:6px 0;
+      border-right:none;
+      border-bottom:1px solid var(--line);
+      order:2;
+    }
+    .side-nav-btn{ flex-direction:row; padding:8px 16px; border-left:none; border-top:2px solid transparent; }
+    .side-nav-btn.active{ border-left-color:transparent; border-top-color:var(--amber); }
+    .app{ order:1; }
+  }
+
+  /* ============ APP SHELL ============ */
+  .app{
+    flex:1;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
   header{
-    padding:18px 24px 14px;
+    padding:14px 22px;
     border-bottom:1px solid var(--line);
     display:flex;
-    align-items:baseline;
+    align-items:center;
     justify-content:space-between;
     flex-wrap:wrap;
-    gap:8px;
+    gap:10px;
   }
   header .title{
-    font-size:18px;
+    font-size:17px;
     letter-spacing:0.14em;
     text-transform:uppercase;
     color:var(--amber);
     font-weight:700;
   }
   header .title span{ color: var(--text-dim); font-weight:400; letter-spacing:0.05em;}
-  header .sub{ color:var(--text-dim); font-size:12px; letter-spacing:0.04em;}
-  #editorAnchor, #libraryAnchor{ scroll-margin-top: 16px; }
-  .side-nav{
-    position:fixed;
-    top:0;
-    left:0;
-    right:0;
-    display:flex;
-    flex-direction:row;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    padding:9px 12px;
-    background:var(--panel);
-    border-bottom:1px solid var(--line);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-    z-index:100;
-  }
-  .side-nav-btn{
-    display:flex;
-    flex-direction:row;
-    align-items:center;
-    gap:6px;
-    width:auto;
-    padding:7px 14px;
-    background:var(--panel-2);
+  header .header-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  header .sub{ color:var(--text-dim); font-size:12px; letter-spacing:0.04em; white-space:nowrap; }
+
+  .quick-send{ display:flex; align-items:center; gap:6px; }
+  .quick-send input[type=text]{
+    background:#0c0f0a;
     border:1px solid var(--line);
-    border-radius:6px;
-    color:var(--text-dim);
-    cursor:pointer;
+    color:var(--text);
+    padding:6px 8px;
+    border-radius:4px;
     font-family:inherit;
-    transition:border-color .12s, color .12s, background .12s;
+    font-size:12px;
+    width:150px;
   }
-  .side-nav-btn:hover{ border-color:#3a4a2f; color:var(--text); }
-  .side-nav-btn.active{
-    border-color:var(--amber);
+  .quick-send button{
+    background:var(--panel-2);
+    border:1px solid var(--amber);
     color:var(--amber);
-    background:#1c1e12;
-    box-shadow: inset 0 0 0 1px rgba(255,184,77,0.25);
+    font-family:inherit;
+    font-size:12px;
+    padding:7px 12px;
+    border-radius:4px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .12s;
   }
-  .side-nav-icon{ font-size:16px; line-height:1; }
-  .side-nav-label{ font-size:9px; text-transform:uppercase; letter-spacing:0.06em; }
-  @media (max-width: 700px){
-    .side-nav{ gap:6px; padding:8px; }
-    .side-nav-btn{ padding:6px 10px; }
+  .quick-send button:hover{ background:#1c1e12; }
+  .quick-send .toast{
+    font-size:11px;
+    color:var(--green);
+    min-width:0;
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity .2s;
   }
-  main{
+  .quick-send .toast.show{ opacity:1; }
+
+  /* ============ VIEWS ============ */
+  .view{ display:none; flex:1; min-height:0; }
+  .view.active{ display:flex; flex-direction:column; }
+
+  #editorView main{
     flex:1;
+    min-height:0;
     display:grid;
     grid-template-columns: 240px 1fr 300px;
     gap:1px;
     background:var(--line);
   }
   @media (max-width: 900px){
-    main{ grid-template-columns: 1fr; }
+    #editorView main{ grid-template-columns: 1fr; overflow-y:auto; }
   }
-  .panel{ background:var(--panel); padding:16px; overflow:auto; }
+
+  .panel{ background:var(--panel); padding:16px; overflow-y:auto; min-height:0; }
   .panel h2{
     font-size:11px;
     text-transform:uppercase;
@@ -115,86 +191,7 @@
     border-bottom:1px solid var(--line);
     padding-bottom:8px;
   }
-  .library-panel{ grid-column: 1 / -1; }
-  @media (max-width: 900px){
-    .library-panel{ grid-column: 1; }
-  }
-  .lib-save-row{
-    display:grid;
-    grid-template-columns: 1fr auto;
-    gap:8px;
-    margin-bottom:14px;
-  }
-  .lib-save-row input[type=text]{
-    background:#0c0f0a;
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:8px 10px;
-    border-radius:4px;
-    font-family:inherit;
-    font-size:13px;
-  }
-  .lib-save-row button{ margin-bottom:0; white-space:nowrap; }
-  .lib-empty{
-    color:var(--text-dim);
-    font-size:12.5px;
-    padding:14px;
-    border:1px dashed var(--line);
-    border-radius:4px;
-    text-align:center;
-  }
-  .lib-row{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:8px 10px;
-    border:1px solid var(--line);
-    border-radius:4px;
-    background:var(--panel-2);
-    margin-bottom:6px;
-    flex-wrap:wrap;
-  }
-  .lib-index{
-    color:var(--text-dim);
-    font-size:11px;
-    width:24px;
-    flex-shrink:0;
-  }
-  .lib-name{
-    flex:1;
-    min-width:120px;
-    font-size:13px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .lib-dims{
-    color:var(--text-dim);
-    font-size:11px;
-    flex-shrink:0;
-  }
-  .lib-flag{
-    font-size:10px;
-    padding:2px 6px;
-    border-radius:3px;
-    border:1px solid var(--line);
-    flex-shrink:0;
-  }
-  .lib-flag.ok{ color:var(--green); border-color:#2a4a2a; }
-  .lib-flag.bad{ color:var(--red); border-color:#4a2a2a; }
-  .lib-btn{
-    background:#0c0f0a;
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    font-family:inherit;
-    font-size:11px;
-    padding:5px 8px;
-    border-radius:3px;
-    cursor:pointer;
-    flex-shrink:0;
-  }
-  .lib-btn:hover{ border-color:var(--amber); color:var(--amber); }
-  .lib-btn.danger:hover{ border-color:var(--red); color:var(--red); }
+
   /* --- tool palette --- */
   .tool, .modebtn{
     display:flex;
@@ -204,12 +201,12 @@
     background:var(--panel-2);
     border:1px solid var(--line);
     color:var(--text);
-    padding:10px 10px;
-    margin-bottom:8px;
+    padding:9px 10px;
+    margin-bottom:7px;
     border-radius:4px;
     cursor:pointer;
     font-family:inherit;
-    font-size:13px;
+    font-size:12.5px;
     text-align:left;
     transition:border-color .12s, background .12s;
   }
@@ -220,7 +217,7 @@
     box-shadow: inset 0 0 0 1px rgba(255,184,77,0.25);
   }
   .tool .glyph, .modebtn .glyph{
-    width:26px; height:26px;
+    width:24px; height:24px;
     display:flex; align-items:center; justify-content:center;
     background:#0c0f0a;
     border:1px solid var(--line);
@@ -228,15 +225,16 @@
     font-weight:700;
     flex-shrink:0;
   }
-  .tool .label small, .modebtn .label small{ display:block; color:var(--text-dim); font-size:10px; font-weight:400; }
+  .tool .label small, .modebtn .label small{ display:block; color:var(--text-dim); font-size:9.5px; font-weight:400; }
   .tool kbd, .modebtn kbd{
     margin-left:auto;
-    font-size:10px;
+    font-size:9.5px;
     color:var(--text-dim);
     border:1px solid var(--line);
     border-radius:3px;
     padding:1px 5px;
   }
+
   .glyph.wall{ color:var(--text-dim); }
   .glyph.wall2{ color:#8a7a5a; }
   .glyph.floor{ color:#3c4a30; }
@@ -249,6 +247,15 @@
   .glyph.spike-off{ color:var(--text-dim); }
   .glyph.button-tile{ color:var(--amber); }
   .glyph.modeicon{ color:var(--amber); }
+
+  .section-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--text-dim);
+    margin:16px 0 8px;
+  }
+
   .field{ margin-bottom:12px; }
   .field label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:.06em;}
   .field input[type=number]{
@@ -262,6 +269,7 @@
     font-size:13px;
   }
   .row2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
   button.action{
     width:100%;
     background:var(--panel-2);
@@ -287,19 +295,22 @@
     color:var(--text) !important;
     background:var(--panel-2) !important;
   }
+
   /* --- canvas area --- */
   .canvas-wrap{
     background:var(--bg);
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:24px;
+    padding:20px;
     overflow:auto;
+    min-height:0;
   }
   #grid{
     display:grid;
     border:1px solid var(--line);
     box-shadow: 0 0 0 6px #0a0c08, 0 20px 50px rgba(0,0,0,0.5);
+    flex-shrink:0;
   }
   .cell{
     width:var(--cell); height:var(--cell);
@@ -323,10 +334,11 @@
   .cell.spike-off{ background:#0e120b; color:var(--text-dim); }
   .cell.button-tile{ background:#0e120b; color:var(--amber); }
   .cell:hover{ outline:1px solid var(--amber); outline-offset:-1px; }
-  /* --- right panel: export --- */
+
+  /* --- export/import textareas --- */
   textarea#exportOut, textarea#batchExportOut{
     width:100%;
-    height:260px;
+    height:220px;
     background:#0c0f0a;
     border:1px solid var(--line);
     color:var(--green);
@@ -341,7 +353,7 @@
   }
   textarea#importIn, textarea#batchImportIn{
     width:100%;
-    height:110px;
+    height:100px;
     background:#0c0f0a;
     border:1px solid var(--line);
     color:var(--text);
@@ -356,177 +368,306 @@
   .status{
     font-size:11px;
     color:var(--text-dim);
-    margin-top:6px;
+    margin-top:2px;
+    margin-bottom:8px;
     min-height:14px;
   }
   .status.ok{ color:var(--green); }
   .status.err{ color:var(--red); }
+
   .legend{
-    display:flex;
-    gap:14px;
-    flex-wrap:wrap;
-    font-size:11px;
+    font-size:10.5px;
     color:var(--text-dim);
     margin-top:10px;
+    line-height:1.5;
   }
-  .legend span b{ color:var(--text); }
+
   footer{
-    padding:8px 24px;
+    padding:7px 22px;
     border-top:1px solid var(--line);
     color:var(--text-dim);
     font-size:11px;
     display:flex;
     justify-content:space-between;
+    flex-shrink:0;
   }
+
+  /* ============ LIBRARY VIEW ============ */
+  #libraryView{
+    overflow-y:auto;
+    padding:22px 26px;
+  }
+  .lib-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:22px;
+    align-items:start;
+    max-width:1400px;
+  }
+  @media (max-width: 1000px){
+    .lib-grid{ grid-template-columns: 1fr; }
+  }
+  .lib-block{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px 18px;
+  }
+  .lib-block h2{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--text-dim);
+    margin:0 0 12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+
+  .lib-save-row{
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .lib-save-row input[type=text]{
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:8px 10px;
+    border-radius:4px;
+    font-family:inherit;
+    font-size:13px;
+  }
+  .lib-save-row button{ margin-bottom:0; white-space:nowrap; }
+
+  .lib-empty{
+    color:var(--text-dim);
+    font-size:12.5px;
+    padding:14px;
+    border:1px dashed var(--line);
+    border-radius:4px;
+    text-align:center;
+  }
+
+  .lib-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--panel-2);
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .lib-index{ color:var(--text-dim); font-size:11px; width:22px; flex-shrink:0; }
+  .lib-name{
+    flex:1; min-width:100px; font-size:13px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .lib-dims{ color:var(--text-dim); font-size:11px; flex-shrink:0; }
+  .lib-flag{
+    font-size:10px; padding:2px 6px; border-radius:3px;
+    border:1px solid var(--line); flex-shrink:0;
+  }
+  .lib-flag.ok{ color:var(--green); border-color:#2a4a2a; }
+  .lib-flag.bad{ color:var(--red); border-color:#4a2a2a; }
+  .lib-btn{
+    background:#0c0f0a;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:inherit;
+    font-size:11px;
+    padding:5px 8px;
+    border-radius:3px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .lib-btn:hover{ border-color:var(--amber); color:var(--amber); }
+  .lib-btn:disabled{ opacity:0.3; cursor:not-allowed; }
+  .lib-btn.danger:hover{ border-color:var(--red); color:var(--red); }
 </style>
 </head>
 <body>
+
 <nav class="side-nav" id="sideNav">
-  <button class="side-nav-btn active" data-target="editorAnchor" title="Editor">
-    <span class="side-nav-icon">&#9998;</span>
-    <span class="side-nav-label">Editor</span>
+  <button class="side-nav-btn active" data-view="editor" title="Editor">
+    <span class="icon">&#9998;</span>
+    <span class="label">Editor</span>
   </button>
-  <button class="side-nav-btn" data-target="libraryAnchor" title="Map library / batch export">
-    <span class="side-nav-icon">&#9638;</span>
-    <span class="side-nav-label">Library</span>
+  <button class="side-nav-btn" data-view="library" title="Map library / batch export">
+    <span class="icon">&#9638;</span>
+    <span class="label">Library</span>
+    <span class="badge" id="libBadge" data-zero="true">0</span>
   </button>
 </nav>
-<header id="editorAnchor">
-  <div>
+
+<div class="app">
+
+  <header>
     <div class="title">MAP FORGE <span>/ ascii level editor</span></div>
-  </div>
-  <div class="sub" id="dims">16 × 11</div>
-</header>
-<main>
-  <!-- LEFT: tools -->
-  <div class="panel">
-    <h2>Tiles</h2>
-    <button class="tool active" data-tile="#">
-      <div class="glyph wall">#</div>
-      <div class="label">Wall<small>solid, blocks movement</small></div>
-      <kbd>1</kbd>
-    </button>
-    <button class="tool" data-tile=".">
-      <div class="glyph floor">·</div>
-      <div class="label">Floor<small>empty, walkable</small></div>
-      <kbd>2</kbd>
-    </button>
-    <button class="tool" data-tile="+">
-      <div class="glyph spawn">+</div>
-      <div class="label">Spawn<small>player start (single)</small></div>
-      <kbd>3</kbd>
-    </button>
-    <button class="tool" data-tile="=">
-      <div class="glyph end">=</div>
-      <div class="label">End<small>level goal (single)</small></div>
-      <kbd>4</kbd>
-    </button>
-    <button class="tool" data-tile="A">
-      <div class="glyph text">A</div>
-      <div class="label">Text<small>sign; # → $, | → &amp;</small></div>
-      <kbd>5</kbd>
-    </button>
-    <button class="tool" data-tile="|">
-      <div class="glyph wall2">|</div>
-      <div class="label">Wall (alt)<small>solid; A on it makes &amp;</small></div>
-      <kbd>6</kbd>
-    </button>
-    <button class="tool" data-tile="^">
-      <div class="glyph spike-on">^</div>
-      <div class="label">Spike (active)<small>hazard, deals damage</small></div>
-      <kbd>7</kbd>
-    </button>
-    <button class="tool" data-tile="v">
-      <div class="glyph spike-off">v</div>
-      <div class="label">Spike (inactive)<small>safe, can be toggled</small></div>
-      <kbd>8</kbd>
-    </button>
-    <button class="tool" data-tile="o">
-      <div class="glyph button-tile">o</div>
-      <div class="label">Button<small>toggles nearby spikes</small></div>
-      <kbd>9</kbd>
-    </button>
-    <h2 style="margin-top:20px;">Tools</h2>
-    <button class="modebtn active" data-mode="brush">
-      <div class="glyph modeicon">P</div>
-      <div class="label">Brush<small>click / drag to paint</small></div>
-      <kbd>B</kbd>
-    </button>
-    <button class="modebtn" data-mode="bucket">
-      <div class="glyph modeicon">F</div>
-      <div class="label">Paint bucket<small>fill connected area</small></div>
-      <kbd>G</kbd>
-    </button>
-    <button class="modebtn" data-mode="line">
-      <div class="glyph modeicon">L</div>
-      <div class="label">Line<small>drag to draw a straight line</small></div>
-      <kbd>L</kbd>
-    </button>
-    <h2 style="margin-top:20px;">Grid size</h2>
-    <div class="row2">
-      <div class="field">
-        <label>Width</label>
-        <input type="number" id="widthInput" min="3" max="80" value="16">
-      </div>
-      <div class="field">
-        <label>Height</label>
-        <input type="number" id="heightInput" min="3" max="60" value="11">
+    <div class="header-right">
+      <span class="sub" id="dims">16 × 11</span>
+      <div class="quick-send">
+        <input type="text" id="quickSendName" placeholder="Name (optional)">
+        <button id="quickSendBtn">+ Send to library</button>
+        <span class="toast" id="quickSendToast"></span>
       </div>
     </div>
-    <button class="action" id="undoBtn" disabled>Undo <span style="color:var(--text-dim);">(Ctrl+Z)</span></button>
-    <button class="action primary" id="resizeBtn">Resize grid</button>
-    <button class="action" id="borderBtn">Wall the border</button>
-    <button class="action danger" id="clearBtn">Clear all</button>
-    <div class="legend">
-      <span>Drag = paint continuously (brush mode). Right-click = erase to floor.</span>
-    </div>
-  </div>
-  <!-- CENTER: canvas -->
-  <div class="canvas-wrap">
-    <div id="grid"></div>
-  </div>
-  <!-- RIGHT: export/import -->
-  <div class="panel">
-    <h2>Import map</h2>
-    <textarea id="importIn" placeholder='Paste rows here, one per line, e.g.
+  </header>
+
+  <!-- ============ EDITOR VIEW ============ -->
+  <section id="editorView" class="view active">
+    <main>
+      <!-- LEFT: tools -->
+      <div class="panel">
+        <h2>Tiles</h2>
+        <button class="tool active" data-tile="#">
+          <div class="glyph wall">#</div>
+          <div class="label">Wall<small>solid, blocks movement</small></div>
+          <kbd>1</kbd>
+        </button>
+        <button class="tool" data-tile=".">
+          <div class="glyph floor">·</div>
+          <div class="label">Floor<small>empty, walkable</small></div>
+          <kbd>2</kbd>
+        </button>
+        <button class="tool" data-tile="+">
+          <div class="glyph spawn">+</div>
+          <div class="label">Spawn<small>player start (single)</small></div>
+          <kbd>3</kbd>
+        </button>
+        <button class="tool" data-tile="=">
+          <div class="glyph end">=</div>
+          <div class="label">End<small>level goal (single)</small></div>
+          <kbd>4</kbd>
+        </button>
+        <button class="tool" data-tile="A">
+          <div class="glyph text">A</div>
+          <div class="label">Text<small>sign; # → $, | → &amp;</small></div>
+          <kbd>5</kbd>
+        </button>
+        <button class="tool" data-tile="|">
+          <div class="glyph wall2">|</div>
+          <div class="label">Wall (alt)<small>solid; A on it makes &amp;</small></div>
+          <kbd>6</kbd>
+        </button>
+        <button class="tool" data-tile="^">
+          <div class="glyph spike-on">^</div>
+          <div class="label">Spike (active)<small>hazard, deals damage</small></div>
+          <kbd>7</kbd>
+        </button>
+        <button class="tool" data-tile="v">
+          <div class="glyph spike-off">v</div>
+          <div class="label">Spike (inactive)<small>safe, can be toggled</small></div>
+          <kbd>8</kbd>
+        </button>
+        <button class="tool" data-tile="o">
+          <div class="glyph button-tile">o</div>
+          <div class="label">Button<small>toggles nearby spikes</small></div>
+          <kbd>9</kbd>
+        </button>
+
+        <div class="section-label">Tools</div>
+        <button class="modebtn active" data-mode="brush">
+          <div class="glyph modeicon">P</div>
+          <div class="label">Brush<small>click / drag to paint</small></div>
+          <kbd>B</kbd>
+        </button>
+        <button class="modebtn" data-mode="bucket">
+          <div class="glyph modeicon">F</div>
+          <div class="label">Paint bucket<small>fill connected area</small></div>
+          <kbd>G</kbd>
+        </button>
+        <button class="modebtn" data-mode="line">
+          <div class="glyph modeicon">L</div>
+          <div class="label">Line<small>drag to draw a straight line</small></div>
+          <kbd>L</kbd>
+        </button>
+
+        <div class="section-label">Grid</div>
+        <div class="row2">
+          <div class="field">
+            <label>Width</label>
+            <input type="number" id="widthInput" min="3" max="80" value="16">
+          </div>
+          <div class="field">
+            <label>Height</label>
+            <input type="number" id="heightInput" min="3" max="60" value="11">
+          </div>
+        </div>
+        <button class="action" id="undoBtn" disabled>Undo <span style="color:var(--text-dim);">(Ctrl+Z)</span></button>
+        <button class="action primary" id="resizeBtn">Resize grid</button>
+        <button class="action" id="borderBtn">Wall the border</button>
+        <button class="action danger" id="clearBtn">Clear all</button>
+
+        <div class="legend">Drag to paint continuously in brush mode · right-click erases to floor.</div>
+      </div>
+
+      <!-- CENTER: canvas -->
+      <div class="canvas-wrap">
+        <div id="grid"></div>
+      </div>
+
+      <!-- RIGHT: single map import/export -->
+      <div class="panel">
+        <h2>Import map</h2>
+        <textarea id="importIn" placeholder='Paste rows here, one per line, e.g.
 ################
 #..............#
 #...+..=..A....#
 ################'></textarea>
-    <button class="action" id="importBtn">Load into grid</button>
-    <div class="status" id="importStatus"></div>
-    <h2 style="margin-top:20px;">Export</h2>
-    <textarea id="exportOut" readonly></textarea>
-    <button class="action primary" id="copyBtn">Copy to clipboard</button>
-    <button class="action" id="downloadBtn">Download .json</button>
-    <div class="status" id="exportStatus"></div>
-  </div>
-  <!-- FULL WIDTH: map library + batch export -->
-  <div class="panel library-panel" id="libraryAnchor">
-    <h2>Map library</h2>
-    <div class="lib-save-row">
-      <input type="text" id="mapNameInput" placeholder="Name this map (optional)">
-      <button class="action primary" id="saveToLibraryBtn">Save current map to library</button>
+        <button class="action" id="importBtn">Load into grid</button>
+        <div class="status" id="importStatus"></div>
+
+        <h2 style="margin-top:20px;">Export current map</h2>
+        <textarea id="exportOut" readonly></textarea>
+        <button class="action primary" id="copyBtn">Copy to clipboard</button>
+        <button class="action" id="downloadBtn">Download .json</button>
+        <div class="status" id="exportStatus"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ LIBRARY VIEW ============ -->
+  <section id="libraryView" class="view">
+    <div class="lib-grid">
+
+      <div class="lib-block">
+        <h2>Saved maps</h2>
+        <div class="lib-save-row">
+          <input type="text" id="mapNameInput" placeholder="Name this map (optional)">
+          <button class="action primary" id="saveToLibraryBtn" style="margin-bottom:0;">Save current map</button>
+        </div>
+        <div id="libraryList"></div>
+
+        <div class="section-label">Import multiple maps</div>
+        <textarea id="batchImportIn" placeholder='Paste a batch of maps in the { {"row",...}, {"row",...} } format to load them all into the library at once.'></textarea>
+        <button class="action" id="batchImportBtn">Add all to library</button>
+        <div class="status" id="batchImportStatus"></div>
+      </div>
+
+      <div class="lib-block">
+        <h2>Batch export — all maps</h2>
+        <div class="status" id="batchValidity"></div>
+        <textarea id="batchExportOut" readonly></textarea>
+        <div class="row2">
+          <button class="action primary" id="batchCopyBtn" disabled>Copy all maps</button>
+          <button class="action" id="batchDownloadBtn" disabled>Download .txt</button>
+        </div>
+        <div class="status" id="batchStatus"></div>
+      </div>
+
     </div>
-    <div id="libraryList"></div>
-    <h2 style="margin-top:20px;">Import multiple maps</h2>
-    <textarea id="batchImportIn" placeholder='Paste a batch of maps in the { {"row",...}, {"row",...} } format to load them all into the library at once.'></textarea>
-    <button class="action" id="batchImportBtn">Add all to library</button>
-    <div class="status" id="batchImportStatus"></div>
-    <h2 style="margin-top:20px;">Batch export — all maps</h2>
-    <div class="status" id="batchValidity"></div>
-    <textarea id="batchExportOut" readonly></textarea>
-    <div class="row2">
-      <button class="action primary" id="batchCopyBtn" disabled>Copy all maps</button>
-      <button class="action" id="batchDownloadBtn" disabled>Download .txt</button>
-    </div>
-    <div class="status" id="batchStatus"></div>
-  </div>
-</main>
-<footer>
-  <span>Map Forge</span>
-  <span id="validStatus">no spawn · no end</span>
-</footer>
+  </section>
+
+  <footer>
+    <span>Map Forge</span>
+    <span id="validStatus">no spawn · no end</span>
+  </footer>
+
+</div>
+
 <script>
 (function(){
   const state = {
@@ -540,20 +681,25 @@
     lineEnd: null,
     lineChar: null,
   };
+
   const gridEl = document.getElementById('grid');
   const dimsEl = document.getElementById('dims');
   const validEl = document.getElementById('validStatus');
+
   // --- undo history ---
   const history = [];
   const MAX_HISTORY = 100;
+
   function cloneTiles(tiles){
     return tiles.map(row => row.slice());
   }
+
   function pushHistory(){
     history.push({ w: state.w, h: state.h, tiles: cloneTiles(state.tiles) });
     if(history.length > MAX_HISTORY) history.shift();
     updateUndoBtn();
   }
+
   function undo(){
     if(history.length === 0) return;
     const prev = history.pop();
@@ -565,10 +711,12 @@
     render();
     updateUndoBtn();
   }
+
   function updateUndoBtn(){
     const btn = document.getElementById('undoBtn');
     if(btn) btn.disabled = history.length === 0;
   }
+
   function blankMap(w, h){
     const rows = [];
     for(let y=0;y<h;y++){
@@ -581,7 +729,9 @@
     }
     return rows;
   }
+
   state.tiles = blankMap(state.w, state.h);
+
   function classFor(ch){
     if(ch === '#') return 'wall';
     if(ch === '+') return 'spawn';
@@ -599,6 +749,7 @@
     if(ch === '.') return '·';
     return ch;
   }
+
   function render(){
     gridEl.style.gridTemplateColumns = `repeat(${state.w}, var(--cell))`;
     gridEl.style.gridTemplateRows = `repeat(${state.h}, var(--cell))`;
@@ -618,10 +769,10 @@
     updateExport();
     updateValidity();
   }
+
   function setTile(x, y, ch){
     if(x<0||y<0||x>=state.w||y>=state.h) return;
     if(ch === '+' || ch === '='){
-      // enforce single spawn / single end
       for(let yy=0; yy<state.h; yy++){
         for(let xx=0; xx<state.w; xx++){
           if(state.tiles[yy][xx] === ch) state.tiles[yy][xx] = '.';
@@ -629,7 +780,6 @@
       }
     }
     const current = state.tiles[y][x];
-    // placing text on a wall merges it: # -> $, | -> &  (and vice versa)
     if(ch === 'A' && current === '#') ch = '$';
     else if(ch === 'A' && current === '|') ch = '&';
     else if(ch === '#' && current === 'A') ch = '$';
@@ -644,6 +794,7 @@
     updateExport();
     updateValidity();
   }
+
   // tool selection
   document.querySelectorAll('.tool').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -652,6 +803,7 @@
       state.tool = btn.dataset.tile;
     });
   });
+
   // mode selection (brush / bucket / line)
   document.querySelectorAll('.modebtn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -660,14 +812,17 @@
       state.mode = btn.dataset.mode;
     });
   });
+
   document.addEventListener('keydown', (e)=>{
     const tag = (e.target && e.target.tagName) || '';
-    if(tag === 'INPUT' || tag === 'TEXTAREA') return; // don't hijack typing (lets native text undo work there too)
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+
     if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z'){
       e.preventDefault();
       undo();
       return;
     }
+
     const tileMap = {'1':'#','2':'.','3':'+','4':'=','5':'A','6':'|','7':'^','8':'v','9':'o'};
     if(tileMap[e.key]){
       const tile = tileMap[e.key];
@@ -677,6 +832,7 @@
       state.tool = tile;
       return;
     }
+
     const modeMap = {'b':'brush','g':'bucket','l':'line'};
     const key = e.key.toLowerCase();
     if(modeMap[key]){
@@ -687,7 +843,7 @@
       state.mode = mode;
     }
   });
-  // flood fill: replaces the contiguous region matching the clicked cell's tile
+
   function floodFill(x, y, newTile){
     if(x<0||y<0||x>=state.w||y>=state.h) return;
     const target = state.tiles[y][x];
@@ -701,8 +857,7 @@
       stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
     }
   }
-  // straight line between two grid points (Bresenham), using the same
-  // per-cell placement rules (wall/text merges, single spawn/end) as setTile
+
   function drawLine(x0, y0, x1, y1, ch){
     let dx = Math.abs(x1-x0), sx = x0<x1 ? 1 : -1;
     let dy = -Math.abs(y1-y0), sy = y0<y1 ? 1 : -1;
@@ -715,14 +870,16 @@
       if(e2 <= dx){ err += dx; y0 += sy; }
     }
   }
-  // painting on grid
+
   gridEl.addEventListener('mousedown', (e)=>{
     const cell = e.target.closest('.cell');
     if(!cell) return;
     e.preventDefault();
     const x = +cell.dataset.x, y = +cell.dataset.y;
     const ch = e.button === 2 ? '.' : state.tool;
-    pushHistory(); // snapshot before this stroke/fill/line begins
+
+    pushHistory();
+
     if(state.mode === 'bucket'){
       floodFill(x, y, ch);
       return;
@@ -734,10 +891,10 @@
       state.lineChar = ch;
       return;
     }
-    // brush mode
     state.painting = true;
     setTile(x, y, ch);
   });
+
   gridEl.addEventListener('mouseover', (e)=>{
     if(!state.painting) return;
     const cell = e.target.closest('.cell');
@@ -749,7 +906,9 @@
       state.lineEnd = {x, y};
     }
   });
+
   gridEl.addEventListener('contextmenu', (e)=> e.preventDefault());
+
   document.addEventListener('mouseup', ()=>{
     if(state.mode === 'line' && state.painting && state.lineStart){
       const end = state.lineEnd || state.lineStart;
@@ -760,7 +919,7 @@
     }
     state.painting = false;
   });
-  // resize
+
   document.getElementById('resizeBtn').addEventListener('click', ()=>{
     let w = parseInt(document.getElementById('widthInput').value, 10);
     let h = parseInt(document.getElementById('heightInput').value, 10);
@@ -778,35 +937,41 @@
     state.w = w; state.h = h; state.tiles = fresh;
     render();
   });
+
   document.getElementById('borderBtn').addEventListener('click', ()=>{
     pushHistory();
     for(let x=0;x<state.w;x++){ state.tiles[0][x]='#'; state.tiles[state.h-1][x]='#'; }
     for(let y=0;y<state.h;y++){ state.tiles[y][0]='#'; state.tiles[y][state.w-1]='#'; }
     render();
   });
+
   document.getElementById('clearBtn').addEventListener('click', ()=>{
     pushHistory();
     state.tiles = blankMap(state.w, state.h);
     for(let y=0;y<state.h;y++) for(let x=0;x<state.w;x++) if(!(y===0||y===state.h-1||x===0||x===state.w-1)) state.tiles[y][x]='.';
     render();
   });
+
   function currentRows(){
     return state.tiles.map(r => r.join(''));
   }
+
   function updateExport(){
     const rows = currentRows();
     const lines = rows.map((r,i)=> ' "' + r + '"' + (i < rows.length-1 ? ',' : ''));
     document.getElementById('exportOut').value = '{\n' + lines.join('\n') + '\n}';
   }
-  // generic validity check: works on any array of row-strings, not just the active grid
+
   function rowsAreValid(rowStrings){
     const joined = rowStrings.join('');
     return joined.includes('+') && joined.includes('=') &&
       (joined.includes('A') || joined.includes('$') || joined.includes('&'));
   }
+
   function mapIsValid(){
     return rowsAreValid(currentRows());
   }
+
   function updateValidity(){
     const rows = currentRows().join('');
     const hasSpawn = rows.includes('+');
@@ -819,19 +984,21 @@
     validEl.textContent = msg.join(' · ');
     const valid = hasSpawn && hasEnd && hasText;
     validEl.style.color = valid ? 'var(--green)' : 'var(--text-dim)';
+
     const copyBtn = document.getElementById('copyBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     copyBtn.disabled = !valid;
     downloadBtn.disabled = !valid;
     const exportStatus = document.getElementById('exportStatus');
     if(!valid){
-      exportStatus.textContent = 'Add a spawn (+), an end (=), and a text tile (A/$) to enable export.';
+      exportStatus.textContent = 'Add a spawn (+), an end (=), and a text tile (A/$/&) to enable export.';
       exportStatus.className = 'status err';
     } else if(exportStatus.textContent.startsWith('Add a spawn')){
       exportStatus.textContent = '';
       exportStatus.className = 'status';
     }
   }
+
   document.getElementById('copyBtn').addEventListener('click', async ()=>{
     if(!mapIsValid()) return;
     const out = document.getElementById('exportOut');
@@ -848,6 +1015,7 @@
     }
     setTimeout(()=>{ statusEl.textContent=''; }, 2500);
   });
+
   document.getElementById('downloadBtn').addEventListener('click', ()=>{
     if(!mapIsValid()) return;
     const rows = currentRows();
@@ -861,6 +1029,7 @@
     a.remove();
     URL.revokeObjectURL(url);
   });
+
   document.getElementById('importBtn').addEventListener('click', ()=>{
     const statusEl = document.getElementById('importStatus');
     const raw = document.getElementById('importIn').value;
@@ -869,13 +1038,13 @@
       statusEl.className = 'status err';
       return;
     }
-    // accept either raw lines, or a JS/JSON array of quoted strings (trailing -- comments are stripped)
     let lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
     lines = lines.map(l=>{
       const noComment = l.replace(/--.*$/, '').trim();
       const m = noComment.match(/^["'](.*)["'],?$/);
       return m ? m[1] : noComment;
     }).filter(l=> !['[',']','{','}','"map":','"map": [','"map": {'].includes(l.trim()));
+
     if(lines.length === 0){
       statusEl.textContent = 'Could not parse any rows.';
       statusEl.className = 'status err';
@@ -901,23 +1070,40 @@
     statusEl.className = 'status ok';
     setTimeout(()=>{ statusEl.textContent=''; }, 3000);
   });
+
   document.getElementById('undoBtn').addEventListener('click', undo);
+
+  // ============ VIEW SWITCHING ============
+  const sideNavBtns = document.querySelectorAll('.side-nav-btn');
+  function switchView(view){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById(view + 'View').classList.add('active');
+    sideNavBtns.forEach(b=> b.classList.toggle('active', b.dataset.view === view));
+  }
+  sideNavBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=> switchView(btn.dataset.view));
+  });
+
   // ============ MAP LIBRARY ============
+
   function genId(){
     return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
       : 'm' + Date.now() + '_' + Math.random().toString(36).slice(2);
   }
+
   function escapeHtml(str){
     return String(str).replace(/[&<>"']/g, c => ({
       '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
     }[c]));
   }
+
   const LIB_STORAGE_KEY = 'mapforge_library_v1';
+
   function saveLibraryToStorage(){
-    try{
-      localStorage.setItem(LIB_STORAGE_KEY, JSON.stringify(library));
-    }catch(e){ /* storage unavailable or full - editing still works, just won't persist */ }
+    try{ localStorage.setItem(LIB_STORAGE_KEY, JSON.stringify(library)); }
+    catch(e){ /* storage unavailable - editing still works, just won't persist */ }
   }
+
   function loadLibraryFromStorage(){
     try{
       const raw = localStorage.getItem(LIB_STORAGE_KEY);
@@ -926,12 +1112,20 @@
       return Array.isArray(parsed) ? parsed : [];
     }catch(e){ return []; }
   }
+
   let library = loadLibraryFromStorage();
+
+  function updateLibBadge(){
+    const badge = document.getElementById('libBadge');
+    badge.textContent = library.length;
+    badge.dataset.zero = library.length === 0 ? 'true' : 'false';
+  }
+
   function renderLibrary(){
     const listEl = document.getElementById('libraryList');
     listEl.innerHTML = '';
     if(library.length === 0){
-      listEl.innerHTML = '<div class="lib-empty">No saved maps yet. Build a map above, then click "Save current map to library".</div>';
+      listEl.innerHTML = '<div class="lib-empty">No saved maps yet. Build a map in the Editor, then click "Save current map" (or use "Send to library" up top).</div>';
     } else {
       library.forEach((m, idx)=>{
         const rows = m.tiles.map(r=>r.join(''));
@@ -953,8 +1147,10 @@
       });
     }
     saveLibraryToStorage();
+    updateLibBadge();
     updateBatchExport();
   }
+
   document.getElementById('libraryList').addEventListener('click', (e)=>{
     const btn = e.target.closest('.lib-btn');
     if(!btn || btn.disabled) return;
@@ -962,6 +1158,7 @@
     const action = btn.dataset.action;
     const idx = library.findIndex(m => m.id === id);
     if(idx === -1) return;
+
     if(action === 'load'){
       pushHistory();
       const m = library[idx];
@@ -969,6 +1166,7 @@
       document.getElementById('widthInput').value = m.w;
       document.getElementById('heightInput').value = m.h;
       render();
+      switchView('editor');
     } else if(action === 'rename'){
       const name = prompt('Rename map', library[idx].name);
       if(name !== null && name.trim() !== ''){
@@ -995,14 +1193,32 @@
       }
     }
   });
+
+  function addCurrentMapToLibrary(name){
+    const finalName = (name || '').trim() || ('Map ' + (library.length + 1));
+    library.push({ id: genId(), name: finalName, w: state.w, h: state.h, tiles: cloneTiles(state.tiles) });
+    renderLibrary();
+    return finalName;
+  }
+
   document.getElementById('saveToLibraryBtn').addEventListener('click', ()=>{
     const nameInput = document.getElementById('mapNameInput');
-    const name = nameInput.value.trim() || ('Map ' + (library.length + 1));
-    library.push({ id: genId(), name, w: state.w, h: state.h, tiles: cloneTiles(state.tiles) });
+    addCurrentMapToLibrary(nameInput.value);
     nameInput.value = '';
-    renderLibrary();
   });
-  // build one map's Lua-style table block, with a "-- N" comment on its middle row
+
+  // quick "send to library" action from the header, usable from the Editor view
+  document.getElementById('quickSendBtn').addEventListener('click', ()=>{
+    const nameInput = document.getElementById('quickSendName');
+    const toast = document.getElementById('quickSendToast');
+    const finalName = addCurrentMapToLibrary(nameInput.value);
+    nameInput.value = '';
+    toast.textContent = '✓ Saved as "' + finalName + '" (' + library.length + ' total)';
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(()=> toast.classList.remove('show'), 2600);
+  });
+
   function buildMapBlock(rowStrings, index){
     const midIdx = Math.floor(rowStrings.length / 2);
     const lines = rowStrings.map((r, i)=>{
@@ -1012,11 +1228,13 @@
     });
     return '{\n' + lines.join('\n') + '\n}';
   }
+
   function updateBatchExport(){
     const outEl = document.getElementById('batchExportOut');
     const validityEl = document.getElementById('batchValidity');
     const copyBtn = document.getElementById('batchCopyBtn');
     const downloadBtn = document.getElementById('batchDownloadBtn');
+
     if(library.length === 0){
       outEl.value = '';
       validityEl.textContent = 'Save at least one map to the library to enable batch export.';
@@ -1025,9 +1243,11 @@
       downloadBtn.disabled = true;
       return;
     }
+
     const invalidNames = library
       .filter(m => !rowsAreValid(m.tiles.map(r => r.join(''))))
       .map(m => m.name);
+
     if(invalidNames.length > 0){
       outEl.value = '';
       validityEl.textContent = 'Fix these maps before exporting (need +, =, and A/$/&): ' + invalidNames.join(', ');
@@ -1036,6 +1256,7 @@
       downloadBtn.disabled = true;
       return;
     }
+
     const blocks = library.map((m, i) => buildMapBlock(m.tiles.map(r => r.join('')), i+1));
     const text = '{\n' + blocks.map((b, i) => b + (i < blocks.length-1 ? ',' : '')).join('\n') + '\n}';
     outEl.value = text;
@@ -1044,6 +1265,7 @@
     copyBtn.disabled = false;
     downloadBtn.disabled = false;
   }
+
   document.getElementById('batchCopyBtn').addEventListener('click', async ()=>{
     const out = document.getElementById('batchExportOut');
     const statusEl = document.getElementById('batchStatus');
@@ -1060,6 +1282,7 @@
     }
     setTimeout(()=>{ statusEl.textContent=''; }, 2500);
   });
+
   document.getElementById('batchDownloadBtn').addEventListener('click', ()=>{
     const out = document.getElementById('batchExportOut');
     if(!out.value) return;
@@ -1073,18 +1296,19 @@
     a.remove();
     URL.revokeObjectURL(url);
   });
-  // parse a whole batch of maps (the { {"row",...}, {"row",...} } format) into row-string arrays
+
   function parseBatchText(text){
     const blockRegex = /\{([^{}]*)\}/g;
     const results = [];
     let match;
     while((match = blockRegex.exec(text)) !== null){
       const rowMatches = [...match[1].matchAll(/"([^"]*)"/g)].map(mm => mm[1]);
-      if(rowMatches.length === 0) continue; // skip empty/stray brace pairs
+      if(rowMatches.length === 0) continue;
       results.push(rowMatches);
     }
     return results;
   }
+
   document.getElementById('batchImportBtn').addEventListener('click', ()=>{
     const statusEl = document.getElementById('batchImportStatus');
     const raw = document.getElementById('batchImportIn').value;
@@ -1119,30 +1343,11 @@
     statusEl.className = 'status ok';
     setTimeout(()=>{ statusEl.textContent=''; }, 3000);
   });
-  // ============ SIDE NAV (scroll-to + active-section tracking) ============
-  const sideNavBtns = Array.from(document.querySelectorAll('.side-nav-btn'));
-  sideNavBtns.forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const target = document.getElementById(btn.dataset.target);
-      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-    });
-  });
-  const navSections = sideNavBtns
-    .map(btn => document.getElementById(btn.dataset.target))
-    .filter(Boolean);
-  if('IntersectionObserver' in window && navSections.length){
-    const navObserver = new IntersectionObserver((entries)=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          sideNavBtns.forEach(b=> b.classList.toggle('active', b.dataset.target === entry.target.id));
-        }
-      });
-    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
-    navSections.forEach(sec => navObserver.observe(sec));
-  }
+
   renderLibrary();
   render();
 })();
 </script>
+
 </body>
 </html>
