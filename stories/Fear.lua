@@ -1,5 +1,5 @@
 return {
-    levelMap = {          -- where we store all of our levels
+    levelMap = {              -- where we store all of our levels
 
         { "################", --1
             "#..............#",
@@ -59,8 +59,8 @@ return {
         },
         {
             "################", --5
-            "#...########...#",
-            "#....######A...#",
+            "#...$#######...#",
+            "#....######....#",
             "#.....####.....#",
             "#......##......#",
             "#.............=#",
@@ -183,22 +183,37 @@ return {
             "#=$##..........#",
             "################"
         },
+     
         {
-            "################", --14
+            "################",
             "##............##",
             "#..............#",
             "#..............#",
+            "#.........^....#",
+            "#.........^....#",
+            "#=..^^^^..^...+#",
+            "#.........^....#",
+            "#.........^....#",
             "#..............#",
-            "#..............#",
-            "#=............+#",
-            "#..............#",
-            "#..............#",
-            "#..............#",
-            "##....A.......##",
+            "##....A.......##", --14
             "################"
         },
         {
-            "###############", --15
+            "################",
+            "#..............#",
+            "#..^A....^..^..#",
+            "#^^#.....^..#^.#", --15
+            "#....#...#....^#",
+            "#+.....^.......#",
+            "#..#...........#",
+            "#....^.#...#..=#",
+            "#..^#....^.....#",
+            "#........#...^.#",
+            "#........^...#^#",
+            "################"
+        },
+        {
+            "###############", --16
             "###############",
             "##...........##",
             "##...........##",
@@ -213,21 +228,22 @@ return {
 
     },
     levelText = {
-        "What brings you here, Child?",
-        "Fear?",                                                         --2
-        "You think your fears are what make you.",
-        "Im here to tell you you're wrong.",                             --4
-        "You have fear, \n subconcious though.",
-        "Our deepest fear is not that we are inadequate,",               --6
-        "Our deepest fear is that we are powerful beyond measure,",
-        "You don't have to understand the fear inside you. \n Just know...", --8
-        "Fear is a powerful thing.",
-        "Sometimes fear is an overpowering thing.",                      --10
-        "But if you can figure out a way \n to harness your fear.",
-        "Rather that let it control you.",                               --12
-        "Thats a powerful thing",
-        "and if you truly were afraid of what lies ahead...",            --14
-        "You wouldnt be here in the first place.",
+        "Fear is a powerful thing",
+        "Sometimes fear is an overpowering thing",
+        "But fear is not something that holds us back",
+        "We ask ourselves",
+        "Who am I to be brilliant, gorgeous, talented, fabulous?",
+        "Actually, who are you not to be?",
+        "Your playing small does not serve the world.",
+        "There's nothing enlightened about shrinking",
+        "So that other people won't feel insecure around you.",
+        "We are all meant to shine,",
+        "It's not just in some of us;",
+        "It's in everyone.",
+        "And as we let our own light shine,",
+        "We unconsciously give other people permission to do the same.",
+        "As we're liberated from our own fear,",
+        "Our presence automatically liberates others.",
 
 
 
